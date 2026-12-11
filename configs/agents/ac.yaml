@@ -1,0 +1,18 @@
+# Hand-written Gaussian actor-critic (A2C-style, synchronous batched rollouts, GAE).
+hidden: [64, 64]
+activation: tanh
+n_envs: 8                # parallel simulated days
+n_steps: 8               # rollout length per update -> 64 transitions per update
+gamma: 0.9               # short horizon: the problem is almost myopic (see ablation gamma=0)
+gae_lambda: 0.95
+lr_actor: 3.0e-4
+lr_critic: 1.0e-3
+ent_coef: 0.0            # entropy bonus on the pre-tanh Gaussian
+max_grad_norm: 0.5
+log_std_init: -0.5
+log_std_min: -5.0
+log_std_max: 0.5
+normalize_advantages: true
+normalize_obs: true
+total_steps: 150000      # environment steps (identical budget for every algorithm)
+eval_freq: 10000         # validation every eval_freq environment steps
