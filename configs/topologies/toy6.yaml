@@ -1,0 +1,25 @@
+# Toy 6-node network: a ring of high-capacity links plus three low-capacity chords.
+# The chords make the hop-count shortest path cross a 10-unit link for "opposite" pairs,
+# while the ring offers two 40-unit detours: shortest path is deliberately NOT optimal.
+name: toy6
+nodes: [A, B, C, D, E, F]
+# [u, v, capacity per direction]; every physical link is full-duplex (two arcs).
+links:
+  - [A, B, 40]
+  - [B, C, 40]
+  - [C, D, 25]
+  - [D, E, 40]
+  - [E, F, 40]
+  - [F, A, 25]
+  - [A, D, 10]
+  - [B, E, 10]
+  - [C, F, 10]
+gravity:
+  seed: 11          # node masses (nominal traffic matrix)
+  ood_seed: 911     # node masses of the out-of-distribution traffic matrix
+  sigma: 1.0        # log-normal spread of node masses
+paths:
+  k: 3              # candidate paths per pair
+  max_stretch: 2    # extra hops allowed over the min-hop path
+  n_candidates: 30  # simple paths inspected by the greedy edge-disjoint selection
+active_pairs: 12    # largest gravity pairs controlled by the agent; others = SP background

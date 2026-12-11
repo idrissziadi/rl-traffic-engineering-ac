@@ -1,0 +1,34 @@
+# 10-node network inspired by Abilene (Chicago merged into Indianapolis).
+# Core links carry 40 units per direction; a few "shortcut" links (direct long-haul
+# circuits) only carry 10 units, so that min-hop routing concentrates traffic on them.
+name: abilene10
+nodes: [STTL, SNVA, LOSA, DNVR, KSCY, HSTN, IPLS, ATLA, WASH, NYCM]
+links:
+  - [STTL, SNVA, 40]
+  - [STTL, DNVR, 10]
+  - [SNVA, LOSA, 40]
+  - [SNVA, DNVR, 40]
+  - [LOSA, HSTN, 40]
+  - [DNVR, KSCY, 40]
+  - [KSCY, HSTN, 40]
+  - [KSCY, IPLS, 40]
+  - [HSTN, ATLA, 40]
+  - [IPLS, NYCM, 40]
+  - [IPLS, ATLA, 40]
+  - [NYCM, WASH, 40]
+  - [WASH, ATLA, 40]
+  - [LOSA, DNVR, 10]
+  - [DNVR, IPLS, 10]
+  - [KSCY, ATLA, 10]
+gravity:
+  # Nominal masses = metropolitan populations (millions, rounded) of the served cities;
+  # IPLS also stands for Chicago. Population-based gravity is a classic TM model.
+  masses: {STTL: 4.0, SNVA: 7.0, LOSA: 13.0, DNVR: 3.0, KSCY: 2.2,
+           HSTN: 7.3, IPLS: 11.5, ATLA: 6.2, WASH: 6.3, NYCM: 20.0}
+  ood_seed: 923
+  ood_sigma: 0.6             # OOD masses = population x LogNormal(0, ood_sigma)
+paths:
+  k: 3
+  max_stretch: 2
+  n_candidates: 60
+active_pairs: 24
