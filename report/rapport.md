@@ -14,8 +14,8 @@ engineering*, TE). L'objectif classique est de minimiser l'**utilisation du lien
 (MLU, *Maximum Link Utilization*). Une MLU basse laisse de la marge face aux pics et retarde la
 congestion. Dans la pratique, on trouve trois grandes familles d'approches :
 
-- **le routage statique**, par le plus court chemin ou l'ECMP (*Equal-Cost Multi-Path*), qui coupe le
-  trafic en parts égales ;
+- **le routage statique**, par le plus court chemin ou l'ECMP (*Equal-Cost Multi-Path*, Hopps, 2000), qui
+  coupe le trafic en parts égales ;
 - **l'optimisation**, par programmation linéaire sur la matrice de trafic mesurée, ou par réglage des
   poids OSPF (Fortz & Thorup, 2000) ;
 - **plus récemment, l'apprentissage par renforcement profond**, qui associe directement l'état du réseau
@@ -27,7 +27,7 @@ d'actions continu, d'où une politique gaussienne de type **Acteur-Critique**.
 
 ### 1.2 Question et hypothèses testables
 La question du sujet est : *un agent Acteur-Critique à actions continues peut-il mieux répartir le
-trafic qu'une répartition fixe ?* Nous l'avons traduite en hypothèses chiffrées, **écrites et commitées
+trafic qu'une répartition fixe ?* Nous l'avons traduite en hypothèses chiffrées, **écrites et versionnées
 avant les expériences finales** (`docs/hypothesis.md`) :
 
 - **H1 (principale).** Sur nos deux topologies, dans les scénarios de test **avec pics** et pour des
@@ -59,8 +59,9 @@ capacité par sens.
 
 - **`toy6`** est un anneau de liens à forte capacité (25 à 40 unités) traversé par trois cordes à
   10 unités.
-- **`abilene10`** reprend le réseau Abilene (Chicago fusionné avec Indianapolis), avec un cœur à
-  40 unités et trois raccourcis longue distance à 10 unités.
+- **`abilene10`** est inspiré du réseau Abilene (Chicago fusionné avec Indianapolis). Le cœur est à
+  40 unités ; le lien STTL–DNVR est réduit à 10 unités et trois raccourcis à 10 unités sont ajoutés
+  (LOSA–DNVR, DNVR–IPLS, KSCY–ATLA), absents du réseau réel.
 
 **Capacités hétérogènes, choisies volontairement.** Avec des capacités uniformes, le plus court chemin
 ou l'ECMP sont presque optimaux, et il n'y a rien à apprendre. Nous avons donc fait passer le **plus
@@ -72,7 +73,7 @@ façon gloutonne : on minimise d'abord le **chevauchement d'arcs** avec les chem
 longueur. L'allongement est limité à 2 sauts de plus que le chemin minimal. Trois chemins qui
 partageraient le même goulot ne donneraient aucune liberté réelle.
 
-**Trafic.** La matrice de base suit un **modèle de gravité** :
+**Trafic.** La matrice de base suit un **modèle de gravité** (Roughan, 2005) :
 - sur `abilene10`, les masses sont les populations des métropoles desservies ;
 - sur `toy6`, les masses sont log-normales.
 
@@ -85,8 +86,8 @@ Un épisode est une **journée de 96 pas de 15 minutes**. La demande combine :
 
 **Paires pilotées et trafic de fond.** Seules les **plus grosses paires** sont pilotées par l'agent. Le
 reste du trafic suit le routage IGP par défaut, OSPF avec des poids **InvCap** (coût = 1/capacité),
-pour toutes les méthodes. Ce choix est réaliste et a été motivé par un premier essai. En routant le fond
-au nombre de sauts, le raccourci faible d'`abilene10` était saturé par le seul trafic de fond, et la
+pour toutes les méthodes. Ce choix est réaliste et a été motivé par un essai préliminaire (non conservé dans le dépôt). En
+routant le fond au nombre de sauts, le raccourci faible d'`abilene10` était saturé par le seul trafic de fond, et la
 MLU de l'optimum égalait ce plancher à 100 % des pas : le problème devenait trivial.
 
 **Niveaux de charge.** Les charges {0,4 ; 0,7 ; 0,9 ; 1,1} sont définies comme la MLU moyenne de
@@ -95,8 +96,8 @@ calibration est exacte et n'utilise aucune donnée de test.
 
 **Séparation des données.** Les jours d'entraînement, de validation (4 par case) et de test (30 par case,
 soit 240 jours) viennent de flux de seeds disjoints. Ils sont figés sur disque et partagés par toutes les
-méthodes. Le jeu **hors distribution** (OOD) utilise une autre matrice de gravité et des pics ×5 à ×6
-plus longs.
+méthodes. Le jeu **hors distribution** (OOD) utilise une autre matrice de gravité et des pics plus forts
+(×5 à ×6) et plus longs (6 à 12 pas).
 
 ### 2.2 Processus de décision
 
@@ -125,7 +126,8 @@ plus longs.
   sans files d'attente mesure alors la surcharge. Deux options servent aux ablations :
   - une version **lissée** par log-sum-exp, qui donne un gradient à plusieurs liens et pas seulement au
     goulot ;
-  - une **pénalité de changement de routage**.
+  - une **pénalité de changement de routage**, car un routage qui oscille est coûteux et instable
+    (Kandula et al., 2005).
 - **Épisode.** Une journée. La fin de journée est une **troncature** et non un état terminal : le
   bootstrap y est fait avec V(s_T) (Pardo et al., 2018).
 
@@ -144,7 +146,7 @@ solution optimale du pas t−1 : c'est ce qu'un opérateur peut réellement dép
 
 ## 3. Organisation
 
-### 3.1 Planning de la semaine
+### 3.1 Planning de la semaine (prévisionnel)
 
 | Jour | Objectifs | Livrables du jour |
 |---|---|---|
@@ -164,8 +166,7 @@ solution optimale du pas t−1 : c'est ce qu'un opérateur peut réellement dép
 | [Nom Étudiant 4] | Algorithmes avancés et expériences | `agents/sb3_runner.py`, recherche d'hyperparamètres, orchestration de la grille, reproductibilité |
 | [Nom Étudiant 5] | Analyse et rapport | `make_figures.py`, tests statistiques, rédaction, relecture finale |
 
-Chaque module a été relu par un autre membre avant d'être fusionné. Les décisions de modélisation ont
-été prises en commun et sont tracées dans `docs/`.
+Les décisions de modélisation sont tracées dans `docs/` (audit des pièges, hypothèses).
 
 ---
 
@@ -184,29 +185,32 @@ Nous utilisons **Gymnasium** et **NetworkX**, et tout tourne en CPU.
   totale, ce qui rend les parts du LP et de LP(t−1) bien définies.
 
 ### 4.2 Algorithmes
-- **Acteur-Critique gaussien, codé par le groupe** (`src/te_rl/agents/ac_gaussian.py`, PyTorch) :
+- **Acteur-Critique gaussien, codé par le groupe** (`src/te_rl/agents/ac_gaussian.py`, PyTorch), dans
+  l'esprit d'A2C (Mnih et al., 2016) :
   - **Acteur :** un MLP 2×64 produit la moyenne μ(s). Le log-σ est appris, indépendant de l'état et
     borné dans [−5 ; 0,5]. L'action exécutée est `a = tanh(u)` avec `u ~ N(μ, σ)`. Le log-prob inclut la
     **correction jacobienne** `−Σ log(1 − tanh²u)` sous une forme numériquement stable (testée contre
     `TransformedDistribution`).
   - **Critique :** un MLP qui estime V(s).
-  - **Apprentissage :** 8 journées en parallèle, rollouts de 8 pas, avantage GAE (γ = 0,9, λ = 0,95)
+  - **Apprentissage :** 8 journées en parallèle, rollouts de 8 pas, avantage GAE (Schulman et al., 2016 ; γ = 0,9, λ = 0,95)
     avec bootstrap correct à la troncature.
   - **Stabilisation :** normalisation des observations (statistiques gelées à l'évaluation) et des
     avantages, clipping du gradient, initialisation orthogonale, taux d'apprentissage séparés pour
     l'acteur et le critique.
   - **Variante bandit contextuel :** avec γ = 0, l'agent optimise uniquement la récompense immédiate.
-- **SAC et TD3** (Stable-Baselines3, `device="cpu"`), même réseau 2×64 et même γ.
+- **SAC** (Haarnoja et al., 2018) **et TD3** (Fujimoto et al., 2018), implémentés par
+  Stable-Baselines3 (Raffin et al., 2021, `device="cpu"`), avec le même réseau 2×64 et le même γ.
   - Les observations sont normalisées par `VecNormalize`, dont les statistiques sont sauvegardées avec
     chaque checkpoint et gelées à l'évaluation.
-  - L'entropie cible de SAC reste celle par défaut, −dim(A), soit −36 à −72 ici. Elle est discutée au § 6.
+  - L'entropie cible de SAC reste celle par défaut, −dim(A), soit −18 à −72 ici selon la forme et la topologie. Elle est discutée au § 6.
 - **Budget identique** pour tous : **150 000 pas d'environnement**, soit environ 1 560 journées. SAC et
   TD3 font une mise à jour de gradient par pas, ce qui coûte bien plus cher en temps CPU que l'AC maison.
   Nous ajoutons donc un **AC-long** à 2 millions de pas, dont le coût CPU reste inférieur à celui de SAC.
-  Cela donne une comparaison à temps de calcul comparable.
+  Cela donne une comparaison à temps de calcul égal ou inférieur pour l'AC.
 - **Sélection de modèle.** La même règle s'applique à tous : évaluation déterministe périodique sur les
   jours de validation, et on retient le meilleur checkpoint. Le test n'est jamais utilisé pour choisir.
-- **Graines.** Il y a 5 seeds (0 à 4) par configuration. Les seeds sont fixées pour NumPy, PyTorch,
+- **Seeds.** Les résultats de RL varient fortement d'une seed à l'autre (Henderson et al., 2018) : il y
+  a 5 seeds (0 à 4) par configuration. Les seeds sont fixées pour NumPy, PyTorch,
   l'environnement et SB3. PyTorch tourne sur un seul thread en mode déterministe : un test vérifie que
   deux entraînements identiques produisent la même courbe.
 
@@ -232,7 +236,8 @@ La recherche a été faite **uniquement sur la validation**, sur `toy6`, avec la
 Les réglages retenus sont ceux qui avaient la meilleure MLU de validation : pour l'AC, LR 1e-3 sans
 bonus d'entropie et log σ initial −0,5 (0,427 contre 0,439 à 0,453 pour les autres réglages) ; pour SAC,
 LR 1e-3 (0,434 contre 0,454). Pour TD3, les deux LR sont proches (0,516 et 0,522) ; nous avons gardé
-1e-3. Le tableau complet, avec les valeurs effectivement utilisées par chaque run, est généré dans
+1e-3. Pour SAC et TD3, seul le taux d'apprentissage a été réglé, avec un budget réduit à 50 000 pas
+(contre 150 000 pour l'AC). Le tableau complet, avec les valeurs effectivement utilisées par chaque run, est généré dans
 `results/tables/table_hyperparams.md`.
 
 *Transparence.* Les 20 runs de la recherche d'hyperparamètres ont été lancés alors que le code SB3
@@ -253,10 +258,12 @@ commit propre.
   rapporté à part (§ 5.4).
 - **Statistiques** : Wilcoxon apparié sur les jours (agent moyenné sur les 5 seeds), correction de Holm,
   IC 95 % par bootstrap hiérarchique (on rééchantillonne les seeds, puis les jours).
-- **Chronologie** : les hypothèses ont été commitées (`docs/hypothesis.md`) avant le lancement de la
+- **Chronologie** : les hypothèses ont été versionnées (`docs/hypothesis.md`) avant le lancement de la
   grille finale. H2 a été formulée après avoir vu uniquement les résultats des **références** sur le
   test, avant tout résultat d'agent. Tout ce qui n'est pas dans ce document est qualifié
   d'**exploratoire**.
+- **Noms** : dans les tableaux générés, « Greedy(t-1) » désigne le glouton(t−1) et « LP-static » le LP
+  statique.
 - Tous les chiffres ci-dessous sont lus dans `results/tables/`, générés par `scripts/make_figures.py` à
   partir des CSV de `results/csv/`.
 
@@ -303,12 +310,13 @@ IC 95 % (bootstrap hiérarchique pour les agents).*
 | TD3-parts | 0,431 | 0,555 | 0,660 | 0,441 | 0,556 | 0,674 |
 
 Le tableau complet (toutes les méthodes, les 4 charges, avec et sans pics, IC) est dans
-`results/tables/table_main_pics.md` et `table_main_sans_pics.md`. Les jours sans pics donnent le même
-classement, avec des MLU plus basses de 2 à 10 %.
+`results/tables/table_main_pics.md` et `table_main_sans_pics.md`. Sans pics, les MLU sont plus basses
+de 1 à 13 % selon la méthode (4 à 10 % pour AC-parts). Le classement est très proche : seules des
+méthodes voisines échangent leur place.
 
 **Tests des hypothèses pré-enregistrées** (`table_hypotheses.md`) :
 
-| Case | MLU AC-parts | Référence | Réduction | Seeds sous la référence | p Holm | Verdict |
+| Case | MLU AC-parts | Référence | Réduction vs référence (négative = AC moins bon) | Seeds sous la référence | p Holm | Verdict |
 |---|---|---|---|---|---|---|
 | H1, `toy6` 0,7 / 0,9 / 1,1 | 0,421 / 0,550 / 0,673 | ECMP-K | 42,4 / 42,5 / 41,5 % | 5/5 partout | 5,6·10⁻⁹ | **soutenue** |
 | H1, `abilene10` 0,7 / 0,9 / 1,1 | 0,418 / 0,537 / 0,655 | ECMP-K | 42,9 / 42,8 / 42,8 % | 5/5 partout | 5,6·10⁻⁹ | **soutenue** |
@@ -325,7 +333,7 @@ par 6 par Holm : les 30 jours vont tous dans le même sens.)
   (−0,8 %, −2,3 %, −1,6 %), mais ce n'est **pas significatif** après Holm (p = 1 ; 0,45 ; 0,18). Il reste
   derrière LP(t−1) (+2,5 à +3,7 %). Sur `toy6`, AC-long reste 10 à 11 % au-dessus de LP-static.
 - **SAC-parts face à AC-parts, à budget égal en pas** : SAC fait mieux sur les 6 cases (−3,1 à −9,2 %,
-  p Holm = 4,5·10⁻⁸), mais pour un coût de calcul environ 75 fois plus élevé (§ 5.6). Il reste derrière
+  p Holm = 4,5·10⁻⁸), mais pour un coût de calcul 68 à 77 fois plus élevé (§ 5.6). Il reste derrière
   LP-static (+4,6 à +14,7 %).
 - **TD3-parts** : il ne fait pas mieux que AC-parts (+0,8 à +5,3 % sur 5 cases sur 6, aucune différence
   significative).
@@ -338,7 +346,7 @@ par 6 par Holm : les 30 jours vont tous dans le même sens.)
 
 - **Sur `abilene10`**, la forme A fait mieux pour tous les algorithmes : AC 0,537 contre 0,572, SAC
   0,513 contre 0,574, TD3 0,557 contre 0,614, AC-long 0,480 contre 0,517. La différence est
-  significative pour l'AC (−5,3 à −6,6 %, p Holm ≤ 7·10⁻⁷).
+  significative pour l'AC (−5,3 à −6,6 %, p Holm ≤ 7,1·10⁻⁷).
 - **Sur `toy6`**, la forme B est légèrement meilleure pour l'AC (0,537 contre 0,548), mais l'écart est
   faible (1 à 3 % selon la charge). La forme A reste meilleure pour SAC, TD3 et AC-long.
 - **La variante OSPF/ECMP stricte** des mêmes poids appris (partage égal entre les chemins de coût
@@ -354,11 +362,14 @@ par 6 par Holm : les 30 jours vont tous dans le même sens.)
 | | `toy6` AC-parts | `toy6` SAC-parts | `toy6` LP(t−1) | `abilene10` AC-parts | `abilene10` AC-long | `abilene10` SAC-parts | `abilene10` LP(t−1) | `abilene10` ECMP-K |
 |---|---|---|---|---|---|---|---|---|
 | MLU p95 | 1,069 | 0,998 | 0,770 | 0,906 | 0,802 | 0,824 | 0,754 | 1,534 |
+| MLU moyenne aux heures de pointe | 0,828 | 0,759 | 0,638 | 0,803 | 0,712 | 0,742 | 0,699 | 1,414 |
 | Pas en surcharge (MLU > 1) | 4,8 % | 3,4 % | 1,9 % | 2,3 % | 1,3 % | 1,3 % | 0,3 % | 46,2 % |
 | Trafic hors capacité | 0,48 % | 0,43 % | 0,21 % | 0,09 % | 0,02 % | 0,03 % | 0,01 % | 1,89 % |
 | Réaction médiane (pas de 15 min) | 4 | 4 | 1 | 5 | 3 | 3 | 1 | 5 |
 | Pics résorbés | 0 % | 2 % | 95 % | 10 % | 33 % | 29 % | 100 % | 0 % |
 | Churn ‖Δx‖₁ moyen | 0,038 | 0,156 | 0,228 | 0,025 | 0,034 | 0,147 | 0,157 | 0 |
+
+Les heures de pointe sont les pas où le profil diurne atteint au moins 80 % de son maximum.
 
 ![Réaction aux pics](../results/figures/reaction_time.png)
 
@@ -366,8 +377,8 @@ par 6 par Holm : les 30 jours vont tous dans le même sens.)
 plus de 10 %). Un pic est résorbé quand la MLU revient à moins de 1,1 × celle du LP oracle avant la fin
 du pic ; sinon, le temps est censuré à la durée du pic.*
 
-- **Les agents réagissent mal aux pics.** LP(t−1) et le glouton(t−1) résorbent presque tous les pics en
-  un pas, ce qui est le minimum possible en mode `previous`. L'AC-parts n'en résorbe que 0 à 10 %.
+- **Les agents réagissent mal aux pics.** LP(t−1) et le glouton(t−1) résorbent 84 à 100 % des pics,
+  en un pas en médiane, ce qui est le minimum possible en mode `previous`. L'AC-parts n'en résorbe que 0 à 10 %.
 - **L'AC change très peu son routage.** Son churn est 4 à 6 fois plus faible que celui du LP(t−1) et de
   SAC. Les figures 4 et 5 montrent pourquoi.
 
@@ -379,13 +390,15 @@ pics.*
 ![Parts apprises](../results/figures/splits_spike.png)
 
 *Figure 5 — Parts de trafic sur une paire touchée par un pic, même journée, seed 0. L'AC-parts garde
-presque 100 % du trafic sur un seul chemin toute la journée ; SAC et le LP oracle redistribuent le trafic
+plus de 96 % du trafic de cette paire sur un seul chemin toute la journée ; SAC et le LP oracle redistribuent le trafic
 en continu.*
 
 Les cartes d'utilisation des liens (`heatmap_util_*.png`, `network_util_*.png`) confirment ce tableau.
-L'ECMP-K sature les liens de capacité 10 (LOSA–DNVR, DNVR–IPLS). L'AC-parts les évite presque
-entièrement, comme le LP oracle, mais il charge davantage quelques liens du cœur (SNVA→LOSA,
-LOSA→HSTN).
+L'ECMP-K sature les liens de capacité 10 (LOSA–DNVR, DNVR–IPLS ; utilisation moyenne 0,73 à 0,86 sur la
+journée type). L'AC-parts les décharge nettement, mais pas comme le LP oracle : il utilise encore
+ATLA→KSCY (0,38 contre 0,05 pour l'oracle) et LOSA–DNVR (0,21 contre 0,01), évite DNVR–IPLS que
+l'oracle utilise (0,28 à 0,30), et charge davantage les liens du cœur SNVA→LOSA (0,50 contre 0,37) et
+LOSA→HSTN (0,53 contre 0,43) (`util_day_*.csv`).
 
 ### 5.6 Coûts de calcul
 
@@ -395,7 +408,8 @@ LOSA→HSTN).
 | Mises à jour de gradient | 2 344 | 31 250 | 145 000 | 145 000 | – |
 | Décision, médiane (`abilene10`) | 0,038 ms | – | 0,159 ms | 0,119 ms | 3,33 ms |
 
-- **À budget égal en pas d'environnement**, SAC coûte environ 75 fois plus de CPU que l'AC maison. Il
+- **À budget égal en pas d'environnement**, SAC coûte 68 à 77 fois plus de temps CPU que l'AC maison
+  (`toy6` et `abilene10`). Il
   fait une mise à jour de gradient par pas, contre une mise à jour pour 64 pas pour l'AC. Même l'AC-long
   à 2 M pas coûte 6,5 fois moins que SAC à 150 k pas (`table_budget.md`).
 - **En décision**, l'inférence de l'AC est environ 90 fois plus rapide que le LP en deux étapes (et
@@ -423,7 +437,7 @@ inférieurs à 2,5 %**, et les IC des variantes se recouvrent largement.
 
 ### 5.8 Robustesse : hors distribution et panne de lien
 
-**Hors distribution** (`table_ood.md`) : autre matrice de gravité, pics ×5 à ×6 plus longs, agents non
+**Hors distribution** (`table_ood.md`) : autre matrice de gravité, pics plus forts (×5 à ×6) et plus longs, agents non
 réentraînés.
 
 | MLU, charge nominale 0,7, avec pics forts | `abilene10` | `toy6` |
@@ -437,8 +451,9 @@ réentraînés.
 | SAC-parts | 0,672 | 0,658 |
 
 - **Sur `abilene10`**, l'AC-parts se dégrade fortement : il passe de +22 % à +69 % au-dessus de
-  l'oracle. L'AC-long se dégrade encore plus (0,870), alors qu'il était le meilleur agent sur la
-  distribution nominale. SAC tient mieux (0,672), au niveau de LP-static. Les méthodes qui re-optimisent
+  l'oracle. L'AC-long a une moyenne encore plus haute (0,870), mais elle tient surtout à une seed
+  (seed 0 : 1,35 ; les autres : 0,65 à 0,87) ; l'écart avec l'AC-parts n'est pas significatif (IC 95 %
+  [0,69 ; 1,14] contre [0,72 ; 0,87]). SAC tient mieux (0,672), au niveau de LP-static. Les méthodes qui re-optimisent
   (LP(t−1), glouton) restent à 5 à 8 % de l'oracle.
 - **Sur `toy6`**, la nouvelle matrice rend le problème presque trivial : toutes les méthodes sont entre
   0,617 et 0,689, et l'ECMP-K est même meilleur que LP-static.
@@ -468,9 +483,11 @@ chemins coupés sont renormalisées sur les chemins survivants, sans réentraîn
   envoie un tiers du trafic sur des liens faibles.
 
 ### 6.2 Cas d'échec et diagnostic
-1. **Une politique quasi statique.** Le churn de l'AC-parts (0,025 à 0,058) est 4 à 6 fois plus faible
-   que celui de LP(t−1) (0,157 à 0,228). Sur la paire de la figure 5, l'agent laisse 100 % du trafic sur
-   un seul chemin toute la journée, pics compris. Il ne résorbe donc presque aucun pic (0 à 10 %). En
+1. **Une politique quasi statique.** À la charge 0,9, le churn de l'AC-parts (0,025 à 0,038) est environ 6 fois
+   plus faible que celui de LP(t−1) (0,157 à 0,228). Sur la paire de la figure 5, l'agent laisse plus de
+   96 % du trafic sur un seul chemin toute la journée, pics compris. Ce n'est pas vrai de toutes les
+   paires : sur l'autre paire touchée par un pic ce jour-là (IPLS→HSTN), la part du chemin 1 varie entre
+   50 et 98 %. La politique n'est donc pas strictement constante, mais elle varie peu. Il ne résorbe donc presque aucun pic (0 à 10 %). En
    pratique, l'agent a appris une bonne répartition **fixe**, sans exploiter son observation.
 2. **Pourquoi l'état est ignoré.** Nous voyons trois causes, cohérentes avec nos mesures mais que nous
    n'avons pas toutes isolées :
@@ -498,10 +515,11 @@ chemins coupés sont renormalisées sur les chemins survivants, sans réentraîn
    1,1, contre 0,511 à 0,550 pour les autres. Cela explique l'IC très large à la charge 0,4
    ([0,221 ; 0,339]). La validation sur 4 jours seulement par case rend la sélection du checkpoint
    bruitée. La figure `learning_curves.png` montre aussi des courbes non monotones.
-5. **Mauvaise généralisation.** Hors distribution sur `abilene10`, l'AC-long est **pire** que l'AC à
-   150 k pas (0,870 contre 0,785). Un entraînement plus long a ajusté plus finement la politique à la
-   matrice de gravité nominale. C'est cohérent avec le point 1 : une répartition fixe optimisée pour une
-   matrice ne vaut que pour cette matrice. De même, après une panne de lien, l'AC fait moins bien que des
+5. **Mauvaise généralisation.** Hors distribution sur `abilene10`, l'AC-parts passe de +22 % à +69 %
+   au-dessus de l'oracle, et l'AC-long ne fait pas mieux (0,870 contre 0,785, écart non significatif et
+   porté par une seed). C'est cohérent avec le point 1 : une répartition presque fixe, optimisée pour une
+   matrice, ne vaut que pour cette matrice. Une répartition conçue pour être robuste à l'incertitude sur la
+   demande (Applegate & Cohen, 2003) serait une référence plus exigeante sur ce point. De même, après une panne de lien, l'AC fait moins bien que des
    règles fixes simples.
 
 ### 6.3 Écart au LP
@@ -550,10 +568,10 @@ comparé à huit références, dont trois LP et un glouton.
 L'Acteur-Critique gaussien codé par le groupe **répond positivement à la question du sujet**. Il réduit
 la MLU d'environ 42 % par rapport à l'ECMP, sur les deux topologies et à toutes les charges testées, pour
 chaque seed (H1 soutenue). Mais ce gain correspond à une **bonne répartition fixe**, et non à une
-répartition adaptative. L'agent fait moins bien qu'un LP statique (H2 rejetée) et que le LP réactif
+répartition adaptative. L'agent fait moins bien qu'un LP statique (H2 non soutenue) et que le LP réactif
 appliqué avec un pas de retard. Il réagit peu aux pics et généralise mal hors distribution.
 
-SAC fait un peu mieux à budget égal en pas, mais pour un coût de calcul environ 75 fois plus élevé.
+SAC fait un peu mieux à budget égal en pas, mais pour un coût de calcul environ 70 fois plus élevé.
 Un AC entraîné plus longtemps rejoint le LP statique sur `abilene10`, sans significativité. La forme
 d'action par parts est préférable sur le plus grand réseau. Les poids de liens appris sont, eux,
 déployables en OSPF avec une perte faible.

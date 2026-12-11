@@ -54,8 +54,9 @@ Un run isolé est lancé ainsi :
 .venv/bin/python scripts/train.py --algo sac --topo toy6      --form weights --seed 1
 .venv/bin/python scripts/train.py --algo ac  --topo abilene10 --variant gamma0 --set agent.gamma=0
 ```
-Durées d'un run seul sur un cœur : AC ≈ 20 s (150 000 pas), TD3 ≈ 7 min, SAC ≈ 12 min. Avec 14 runs en
-parallèle, comptez environ 1,7 fois plus.
+Durées mesurées par run (un cœur, 14 runs en parallèle, `results/tables/table_budget.md`) : AC ≈ 22 à
+24 s (150 000 pas), AC-long ≈ 200 à 280 s (2 M pas), TD3 ≈ 14 à 16 min, SAC ≈ 24 à 30 min. Un run seul
+sur une machine peu chargée est plus rapide.
 
 Le nombre de processus se règle avec `make train JOBS=4`.
 
@@ -108,7 +109,7 @@ Test avec pics, MLU moyenne (5 seeds, 30 jours par case). Détails et IC dans le
   topologies et aux charges 0,7, 0,9 et 1,1 (Wilcoxon + Holm, 5 seeds sur 5).
 - **H2 non soutenue** : il reste derrière un LP statique (−10 % sur `abilene10`, −21 à −25 % sur `toy6`).
   La politique apprise est quasi statique : elle change peu son routage et réagit mal aux pics.
-- SAC fait un peu mieux que l'AC à budget égal en pas, pour environ 75 fois plus de temps CPU. Aucun
+- SAC fait un peu mieux que l'AC à budget égal en pas, pour environ 70 fois plus de temps CPU. Aucun
   agent ne bat LP(t−1). La forme d'action par parts est préférable sur `abilene10`.
 
 ![Figure centrale](results/figures/central_mlu_vs_load.png)

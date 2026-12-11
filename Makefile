@@ -13,7 +13,7 @@ install:            ## create the virtual env and install pinned CPU dependencie
 	.venv/bin/pip install -r requirements.txt
 	.venv/bin/pip install -e . --no-deps
 
-test:               ## unit tests (~1 min)
+test:               ## unit tests (a few seconds)
 	$(PY) -m pytest
 
 lint:               ## static checks
