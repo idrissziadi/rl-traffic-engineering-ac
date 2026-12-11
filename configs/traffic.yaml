@@ -1,0 +1,36 @@
+# Synthetic traffic: gravity matrix x diurnal profile x AR(1) log-normal noise x sudden spikes.
+steps_per_day: 96            # 15-minute steps
+diurnal:
+  night_floor: 0.25          # relative volume at night
+  bumps:                     # [hour, width_hours, amplitude]
+    - [9.0, 1.5, 0.60]       # morning peak
+    - [14.0, 4.0, 0.40]      # afternoon plateau
+    - [20.0, 2.0, 0.70]      # evening peak
+  peak_threshold: 0.8        # steps with profile >= threshold are "peak hours"
+noise:
+  sigma: 0.15                # stationary std of log-demand noise
+  rho: 0.8                   # AR(1) correlation between consecutive steps
+  day_sigma: 0.05            # day-to-day global volume variation (log-normal)
+spikes:
+  n_extra_mean: 2.0          # number of spikes per day = 1 + Poisson(n_extra_mean)
+  two_pairs_prob: 0.5        # probability that a spike hits two pairs at once
+  multiplier: [2.0, 4.0]     # uniform range of the demand multiplier
+  duration: [2, 8]           # inclusive range of duration (steps)
+ood_spikes:                  # stronger and longer spikes for the out-of-distribution test
+  n_extra_mean: 2.0
+  two_pairs_prob: 0.5
+  multiplier: [5.0, 6.0]
+  duration: [6, 12]
+loads: [0.4, 0.7, 0.9, 1.1]  # target mean ECMP-K MLU (calibrated on training days)
+calibration_days: 64
+seeds:                       # disjoint seed streams for every data split
+  calibration: 500
+  train: 1000
+  val: 2000
+  test: 3000
+  ood: 4000
+eval_days:
+  val: 4                     # per (load, spike) cell -> 32 validation days
+  test: 30                   # per cell -> 240 test days
+  ood: 30
+ood_loads: [0.7, 0.9]        # OOD test: other gravity matrix + strong spikes
