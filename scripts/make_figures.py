@@ -780,7 +780,8 @@ def fig_central(ctx: Ctx, summ: pd.DataFrame) -> None:
         axes[1, col].set_xlabel("niveau de charge (MLU moyenne visée de l'ECMP-K)")
         axes[1, col].set_yscale("symlog", linthresh=10)
         axes[1, col].set_ylim(bottom=-1)
-    axes[0, 0].legend(ncol=2)
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.07))
     fig.suptitle("Figure centrale : MLU et écart à l'optimum selon la charge")
     ctx.save_fig(fig, "central_mlu_vs_load")
 
@@ -921,6 +922,7 @@ def fig_splits(ctx: Ctx) -> None:
     fig, axes = plt.subplots(
         2, len(methods), figsize=(3.3 * len(methods), 5.4), sharey=True, squeeze=False
     )
+    fig.subplots_adjust(hspace=0.35)
     for row, topo in enumerate(TOPO_TITLES):
         s = sp[sp.topo == topo]
         pair = s.pair.iloc[0] if len(s) else ""
