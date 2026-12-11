@@ -1,0 +1,3 @@
+topo,nodes,links,arcs,od_pairs,controlled_pairs,k_paths,pairs_with_k_paths,controlled_share,dim_action_paths,dim_action_weights,unit_mlu,cap_min,cap_max
+toy6,6,9,18,30,12,3,12,0.7486915327032734,36,18,0.006881799759217933,10.0,40.0
+abilene10,10,16,32,90,24,3,18,0.5774555824118203,72,32,0.004182040323332107,10.0,40.0
