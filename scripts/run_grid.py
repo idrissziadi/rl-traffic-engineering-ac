@@ -83,8 +83,8 @@ def main() -> None:
     cmds = expand(exp)
     if args.skip_existing:
         cmds = [c for c in cmds if '"summary"' not in _read(run_dir_of(c) / "meta.json")]
-    # longest runs first (SAC, then TD3, PPO, AC) for better packing
-    order = {"sac": 0, "td3": 1, "ppo": 2, "ac": 3}
+    # longest runs first (SAC, then TD3, AC) for better packing
+    order = {"sac": 0, "td3": 1, "ac": 2}
     cmds.sort(key=lambda c: order[c[c.index("--algo") + 1]])
     jobs = args.jobs or exp.get("jobs", 8)
     print(f"{len(cmds)} runs, {jobs} in parallel")

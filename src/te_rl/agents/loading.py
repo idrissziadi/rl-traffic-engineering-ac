@@ -18,7 +18,7 @@ from te_rl.traffic import ScenarioSet
 TIMING_DECISIONS = 1000
 TIMING_WARMUP = 50
 
-ALGO_LABELS = {"ac": "AC", "sac": "SAC", "td3": "TD3", "ppo": "PPO"}
+ALGO_LABELS = {"ac": "AC", "sac": "SAC", "td3": "TD3"}
 FORM_LABELS = {"paths": "parts", "weights": "poids"}
 
 

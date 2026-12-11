@@ -86,7 +86,7 @@ def train(cfg: dict[str, Any], seed: int, runs_dir: Path, quick: bool) -> Path:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("--algo", choices=["ac", "sac", "td3", "ppo"], required=True)
+    p.add_argument("--algo", choices=["ac", "sac", "td3"], required=True)
     p.add_argument("--topo", default="abilene10")
     p.add_argument("--form", choices=["paths", "weights"], default="paths")
     p.add_argument("--seed", type=int, default=0)

@@ -7,8 +7,7 @@ comparé à des répartitions fixes (plus court chemin, ECMP, OSPF-InvCap), à d
 optimisation (LP statique, LP(t−1), LP oracle par pas, heuristique gloutonne) et à SAC / TD3
 (Stable-Baselines3).
 
-- Rapport : [`report/rapport.md`](report/rapport.md)
-- Rapport PDF (LaTeX) : [`report/rapport.pdf`](report/rapport.pdf), source [`report/rapport.tex`](report/rapport.tex)
+- Rapport : [`report/rapport.pdf`](report/rapport.pdf), source LaTeX [`report/rapport.tex`](report/rapport.tex) (`make report`)
 - Hypothèses pré-enregistrées : commit `2a10fa2` (antérieur à la grille finale)
 
 Tout tourne **sur un ordinateur portable, en CPU uniquement**.
@@ -80,13 +79,13 @@ src/te_rl/
   metrics.py        MLU, débordement, temps de réaction, stabilité, Wilcoxon, Holm, bootstrap
   evaluate.py       évaluation commune (mêmes scénarios pour toutes les méthodes)
   robustness.py     panne de lien
-  agents/           ac_gaussian.py (AC maison), sb3_runner.py (SAC/TD3/PPO), loading.py
+  agents/           ac_gaussian.py (AC maison), sb3_runner.py (SAC/TD3), loading.py
 scripts/            train, run_grid, collect_runs, evaluate, evaluate_failure, make_figures, run_all.sh
 tests/              tests pytest
 results/csv         résultats agrégés (versionnés)
 results/tables      tableaux Markdown et CSV du rapport
 results/figures     figures PNG (300 dpi) et PDF
-report/             rapport (rapport.tex → rapport.pdf, version Markdown rapport.md)
+report/             rapport (rapport.tex → rapport.pdf)
 ```
 
 ## Résultats clés

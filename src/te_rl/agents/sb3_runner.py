@@ -1,4 +1,4 @@
-"""Stable-Baselines3 agents (SAC, TD3, PPO) on the same environment, CPU only.
+"""Stable-Baselines3 agents (SAC, TD3) on the same environment, CPU only.
 
 * Observations are normalised with ``VecNormalize`` (statistics saved with every
   checkpoint and frozen at evaluation); rewards are *not* normalised (``-MLU`` is already
@@ -17,7 +17,7 @@ from typing import Any
 
 import numpy as np
 import torch
-from stable_baselines3 import PPO, SAC, TD3
+from stable_baselines3 import SAC, TD3
 from stable_baselines3.common.base_class import BaseAlgorithm
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.noise import NormalActionNoise
@@ -30,7 +30,7 @@ from te_rl.problem import TEProblem, make_problem
 from te_rl.traffic import ScenarioSet
 from te_rl.utils import CsvLogger
 
-ALGOS: dict[str, type[BaseAlgorithm]] = {"sac": SAC, "td3": TD3, "ppo": PPO}
+ALGOS: dict[str, type[BaseAlgorithm]] = {"sac": SAC, "td3": TD3}
 
 
 def make_vec_env(
@@ -81,20 +81,6 @@ def build_model(algo: str, venv: VecNormalize, acfg: dict[str, Any], seed: int) 
             action_noise=noise,
             policy_delay=int(acfg["policy_delay"]),
             policy_kwargs={"net_arch": net},
-        )
-    if algo == "ppo":
-        return PPO(
-            **common,
-            n_steps=int(acfg["n_steps"]),
-            batch_size=int(acfg["batch_size"]),
-            n_epochs=int(acfg["n_epochs"]),
-            gae_lambda=float(acfg["gae_lambda"]),
-            clip_range=float(acfg["clip_range"]),
-            ent_coef=float(acfg["ent_coef"]),
-            policy_kwargs={
-                "net_arch": {"pi": net, "vf": net},
-                "log_std_init": float(acfg["log_std_init"]),
-            },
         )
     raise ValueError(f"Unknown SB3 algorithm {algo!r}")
 
