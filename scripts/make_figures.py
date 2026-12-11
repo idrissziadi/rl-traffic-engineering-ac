@@ -719,6 +719,8 @@ def fig_learning_curves(ctx: Ctx) -> None:
         fig, axes = plt.subplots(1, 2, figsize=(9, 3.4), sharey=False)
         for ax, topo in zip(axes, TOPO_TITLES, strict=True):
             t = sub[sub.topo == topo].copy()
+            if long_variant:  # log axis: the step-0 evaluation cannot be drawn
+                t = t[t.env_steps > 0]
             t["idx"] = t.groupby("run").cumcount()
             for method in ordered(t.method.unique().tolist()):
                 g = t[t.method == method].groupby("idx")
@@ -741,7 +743,7 @@ def fig_learning_curves(ctx: Ctx) -> None:
             if long_variant:
                 ax.set_xscale("log")
         axes[0].legend(ncol=2)
-        fig.suptitle("Courbes d'apprentissage (moyenne sur 5 seeds ± IC 95 %)")
+        fig.suptitle("Courbes d'apprentissage (moyenne sur 5 seeds ± IC 95 %)", y=1.04)
         ctx.save_fig(fig, name)
 
 
@@ -1081,8 +1083,9 @@ def fig_forms(ctx: Ctx) -> None:
         ax.set_xticklabels(algos)
         ax.set_ylabel("MLU moyenne (test, pics, 0,7–1,1)")
         ax.set_title(TOPO_TITLES[topo])
-    axes[0].legend()
-    fig.suptitle("Forme d'action A (parts par chemin) contre B (poids des liens)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.1))
+    fig.suptitle("Forme d'action A (parts par chemin) contre B (poids des liens)", y=1.04)
     ctx.save_fig(fig, "action_forms")
 
 
