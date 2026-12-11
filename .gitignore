@@ -20,3 +20,7 @@ events.out.tfevents.*
 .DS_Store
 .vscode/
 .idea/
+
+# grid logs
+runs_*.log
+results/quick/
