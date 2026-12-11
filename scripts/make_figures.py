@@ -125,8 +125,8 @@ class Ctx:
         return pd.read_csv(path) if path.exists() else None
 
     def save_fig(self, fig: plt.Figure, name: str) -> None:
-        fig.savefig(self.fig / f"{name}.png", dpi=DPI)
-        fig.savefig(self.fig / f"{name}.pdf")
+        fig.savefig(self.fig / f"{name}.png", dpi=DPI, metadata={"Software": None})
+        fig.savefig(self.fig / f"{name}.pdf", metadata={"CreationDate": None, "Producer": None})
         plt.close(fig)
 
     def save_table(self, df: pd.DataFrame, name: str, title: str, note: str = "") -> None:
@@ -994,7 +994,9 @@ def fig_reaction(ctx: Ctx) -> None:
         ax.set_title(TOPO_TITLES[topo])
         ax.set_ylabel("temps de réaction moyen (pas de 15 min)")
     fig.suptitle(
-        "Réaction aux pics impactants (censurée à la durée du pic) ; étiquette = % de pics résorbés"
+        "Réaction aux pics impactants, test, toutes charges (censurée à la durée du pic)\n"
+        "étiquette = % de pics résorbés",
+        y=1.06,
     )
     ctx.save_fig(fig, "reaction_time")
 
