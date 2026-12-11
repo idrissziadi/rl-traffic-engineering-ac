@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from te_rl.utils import derive_seed
+from te_rl.utils import atomic_save, derive_seed
 
 HOURS_PER_DAY = 24.0
 
@@ -204,14 +204,16 @@ class ScenarioSet:
             for ev in evs
         ]
         ev_arr = np.array(rows, dtype=np.float64).reshape(-1, 6)
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
+        atomic_save(
             path,
-            demand=self.demand,
-            load=self.load,
-            spiky=self.spiky,
-            events=ev_arr,
-            split=np.array(self.split),
+            lambda tmp: np.savez_compressed(
+                tmp,
+                demand=self.demand,
+                load=self.load,
+                spiky=self.spiky,
+                events=ev_arr,
+                split=np.array(self.split),
+            ),
         )
 
     @classmethod

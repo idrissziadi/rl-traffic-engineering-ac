@@ -159,6 +159,32 @@ def _json_default(obj: Any) -> Any:
     raise TypeError(f"Not JSON serializable: {type(obj)}")
 
 
+def atomic_save(path: str | Path, writer: Any) -> None:
+    """Write a file atomically: ``writer(tmp_path)`` then rename (safe for parallel runs).
+
+    Several training processes may build the same cached scenario/LP file concurrently;
+    a reader must never see a partially written file.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.stem}.{os.getpid()}.tmp{path.suffix}")
+    writer(tmp)
+    os.replace(tmp, path)
+
+
+class CsvLogger:
+    """Append rows to a CSV file (header written at creation)."""
+
+    def __init__(self, path: str | Path, header: list[str]) -> None:
+        self.path = Path(path)
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write(",".join(header) + "\n")
+
+    def write(self, row: list[Any]) -> None:
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(",".join(str(v) for v in row) + "\n")
+
+
 class CpuTimer:
     """Measure wall-clock and process CPU time of a block."""
 

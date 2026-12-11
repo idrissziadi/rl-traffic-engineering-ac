@@ -23,7 +23,7 @@ from te_rl.env import BatchedTEEnv
 from te_rl.metrics import day_metrics, spike_reactions
 from te_rl.problem import TEProblem, make_problem
 from te_rl.traffic import ScenarioSet, day_rows
-from te_rl.utils import DATA_DIR
+from te_rl.utils import DATA_DIR, atomic_save
 
 ActFn = Callable[[np.ndarray], np.ndarray]
 
@@ -109,8 +109,12 @@ def compute_lp(problem: TEProblem, sset: ScenarioSet, n_jobs: int | None = None)
         np.concatenate([p[1] for p in parts]),
         np.concatenate([p[2] for p in parts]),
     )
-    path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(path, splits=sol.splits, mlu=sol.mlu, solve_time=sol.solve_time)
+    atomic_save(
+        path,
+        lambda tmp: np.savez_compressed(
+            tmp, splits=sol.splits, mlu=sol.mlu, solve_time=sol.solve_time
+        ),
+    )
     return sol
 
 
@@ -124,8 +128,7 @@ def compute_greedy(problem: TEProblem, sset: ScenarioSet, n_jobs: int | None = N
     tasks = [(problem.name, problem.ood, c) for c in _chunks(sset.demand, n_jobs * 4)]
     with ProcessPoolExecutor(n_jobs) as ex:
         out = np.concatenate(list(ex.map(_greedy_worker, tasks)))
-    path.parent.mkdir(parents=True, exist_ok=True)
-    np.save(path, out)
+    atomic_save(path, lambda tmp: np.save(tmp, out))
     return out
 
 
