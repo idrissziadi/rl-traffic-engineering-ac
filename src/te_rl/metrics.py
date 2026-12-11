@@ -47,6 +47,8 @@ def day_metrics(
         "frac_overload": float((mlu > OVERLOAD_THRESHOLD).mean()),
         "overflow": float(overflow.mean()),
         "churn": float(churn.mean()) if churn.size else 0.0,
+        # concentration: mean share of each pair's most used path (1 = single-path routing)
+        "max_share": float(splits.max(-1).mean()),
         "lp_mean": lp_mean,
         "gap_pct": 100.0 * (mean_mlu / lp_mean - 1.0),
     }

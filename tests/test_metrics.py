@@ -26,6 +26,7 @@ def test_day_metrics_basic() -> None:
     assert np.isclose(m["gap_pct"], 100 * (0.875 / 0.5 - 1))
     # one pair changes fully (L1 = 2) at steps 1->2 and 2->3: mean over pairs 1.0, over steps 2/3
     assert np.isclose(m["churn"], 2.0 / 3.0)
+    assert m["max_share"] == 1.0
 
 
 def test_reaction_time_definition() -> None:
