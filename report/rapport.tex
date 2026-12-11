@@ -382,7 +382,7 @@ Budget & 150\,000 pas (longue : 2\,000\,000) & 150\,000 pas & 150\,000 pas\\
 \caption{Hyperparamètres de la grille principale.}
 \end{table}
 
-Les réglages retenus sont ceux qui avaient la meilleure MLU de validation : pour l'AC, LR $10^{-3}$ sans
+Les réglages retenus sont ceux qui avaient la meilleure MLU de validation : pour l'AC, taux d'apprentissage (LR) $10^{-3}$ sans
 bonus d'entropie et $\log\sigma$ initial $-0{,}5$ (0,427 contre 0,439 à 0,453 pour les autres réglages) ;
 pour SAC, LR $10^{-3}$ (0,434 contre 0,454). Pour TD3, les deux LR sont proches (0,516 et 0,522) ; nous
 avons gardé $10^{-3}$. Pour SAC et TD3, seul le taux d'apprentissage a été réglé, avec un budget réduit à
