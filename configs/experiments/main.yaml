@@ -1,0 +1,18 @@
+# Main grid: {AC, SAC, TD3} x {paths, weights} x {toy6, abilene10} x 5 seeds, identical budget
+# of 150k environment steps (from configs/agents/*.yaml). One policy per run, trained on a
+# mixture of load levels and spike regimes, evaluated on every test cell.
+# Second entry: the hand-written AC with a CPU-time budget comparable to SAC (2M steps).
+runs_dir: runs/main
+jobs: 14
+entries:
+  - algos: [ac, sac, td3]
+    topos: [toy6, abilene10]
+    forms: [paths, weights]
+    seeds: [0, 1, 2, 3, 4]
+  - algos: [ac]
+    topos: [toy6, abilene10]
+    forms: [paths, weights]
+    seeds: [0, 1, 2, 3, 4]
+    steps: 2000000
+    variants:
+      long: [agent.eval_freq=50000]

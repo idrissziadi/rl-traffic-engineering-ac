@@ -1,0 +1,17 @@
+# Ablations of the hand-written AC on abilene10, form A, 5 seeds. Budget 600k steps so that
+# differences are not dominated by under-training; "ref" is the unmodified agent at that budget.
+runs_dir: runs/ablations
+jobs: 14
+entries:
+  - algos: [ac]
+    topos: [abilene10]
+    forms: [paths]
+    seeds: [0, 1, 2, 3, 4]
+    steps: 600000
+    variants:
+      ref: [agent.eval_freq=25000]
+      gamma0: [agent.gamma=0.0, agent.eval_freq=25000]
+      no_util: [env.include_prev_util=false, agent.eval_freq=25000]
+      current: [env.demand_info=current, agent.eval_freq=25000]
+      smooth: [env.reward.type=smooth, agent.eval_freq=25000]
+      churn: [env.reward.churn_coef=0.05, agent.eval_freq=25000]

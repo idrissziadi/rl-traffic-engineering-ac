@@ -1,0 +1,12 @@
+# make quick: a reduced end-to-end check (< 5 min on a laptop).
+runs_dir: runs/quick
+jobs: 4
+quick: true
+entries:
+  - algos: [ac, sac]
+    topos: [toy6]
+    forms: [paths]
+    seeds: [0, 1]
+    steps: 15000
+    variants:
+      main: [agent.eval_freq=5000, agent.learning_starts=1000]
