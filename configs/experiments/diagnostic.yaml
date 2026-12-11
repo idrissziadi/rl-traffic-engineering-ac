@@ -1,0 +1,20 @@
+# POST-HOC diagnostic (exploratory, NOT pre-registered): defined after observing that the
+# hand-written AC routes each pair on a single path (saturated tanh/softmax with tau = 3).
+# Tests whether a lower softmax temperature (tau = 1, max path ratio e^2) restores
+# non-degenerate split ratios. Same budgets and seeds as the main grid.
+runs_dir: runs/diagnostic
+jobs: 14
+entries:
+  - algos: [ac]
+    topos: [toy6, abilene10]
+    forms: [paths]
+    seeds: [0, 1, 2, 3, 4]
+    variants:
+      tau1: [env.tau=1.0]
+  - algos: [ac]
+    topos: [toy6, abilene10]
+    forms: [paths]
+    seeds: [0, 1, 2, 3, 4]
+    steps: 2000000
+    variants:
+      tau1_long: [env.tau=1.0, agent.eval_freq=50000]
