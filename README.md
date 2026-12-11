@@ -8,8 +8,8 @@ optimisation (LP statique, LP(t−1), LP oracle par pas, heuristique gloutonne) 
 (Stable-Baselines3).
 
 - Rapport : [`report/rapport.md`](report/rapport.md)
-- Audit des pièges : [`docs/hidden_aspects.md`](docs/hidden_aspects.md)
-- Hypothèses pré-enregistrées : [`docs/hypothesis.md`](docs/hypothesis.md)
+- Rapport PDF (LaTeX) : [`report/rapport.pdf`](report/rapport.pdf), source [`report/rapport.tex`](report/rapport.tex)
+- Hypothèses pré-enregistrées : commit `2a10fa2` (antérieur à la grille finale)
 
 Tout tourne **sur un ordinateur portable, en CPU uniquement**.
 
@@ -70,7 +70,6 @@ complète, seed, hash Git, versions, temps CPU et mur).
 
 ```
 configs/            topologies, trafic, environnement, agents, grilles d'expériences (YAML)
-docs/               audit des pièges, hypothèses pré-enregistrées
 src/te_rl/
   topology.py       graphe orienté, capacités par sens
   paths.py          K chemins candidats (disjonction d'arcs), routes InvCap
@@ -87,7 +86,7 @@ tests/              tests pytest
 results/csv         résultats agrégés (versionnés)
 results/tables      tableaux Markdown et CSV du rapport
 results/figures     figures PNG (300 dpi) et PDF
-report/rapport.md   rapport final
+report/             rapport (rapport.tex → rapport.pdf, version Markdown rapport.md)
 ```
 
 ## Résultats clés

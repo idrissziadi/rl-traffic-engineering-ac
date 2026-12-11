@@ -24,3 +24,12 @@ events.out.tfevents.*
 # grid logs
 runs_*.log
 results/quick/
+
+# working notes (kept locally, not distributed)
+docs/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc

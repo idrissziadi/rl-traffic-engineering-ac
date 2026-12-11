@@ -29,7 +29,7 @@ d'actions continu, d'où une politique gaussienne de type **Acteur-Critique**.
 ### 1.2 Question et hypothèses testables
 La question du sujet est : *un agent Acteur-Critique à actions continues peut-il mieux répartir le
 trafic qu'une répartition fixe ?* Nous l'avons traduite en hypothèses chiffrées, **écrites et versionnées
-avant les expériences finales** (`docs/hypothesis.md`) :
+avant les expériences finales** (commit `2a10fa2`) :
 
 - **H1 (principale).** Sur nos deux topologies, dans les scénarios de test **avec pics** et pour des
   charges de **0,7, 0,9 et 1,1**, l'Acteur-Critique codé par le groupe (actions = parts par chemin)
@@ -151,7 +151,7 @@ solution optimale du pas t−1 : c'est ce qu'un opérateur peut réellement dép
 
 | Jour | Objectifs | Livrables du jour |
 |---|---|---|
-| Lundi | Lecture du sujet et des références ; audit des pièges (`docs/hidden_aspects.md`) ; choix de modélisation ; mise en place du dépôt, de l'environnement Python et de l'intégration des tests | Plan validé, squelette du dépôt |
+| Lundi | Lecture du sujet et des références ; audit des pièges ; choix de modélisation ; mise en place du dépôt, de l'environnement Python et de l'intégration des tests | Plan validé, squelette du dépôt |
 | Mardi | Topologies, chemins, générateur de trafic, calibration ; environnement Gymnasium et tests (`check_env`) | Tag `v0.1-env` |
 | Mercredi | Références (SP, ECMP, InvCap, LP en deux étapes, LP(t−1), glouton, flot multi-commodités), métriques, pipeline d'évaluation ; Acteur-Critique maison | Tags `v0.2-baselines`, `v0.3-a2c` |
 | Jeudi | SAC et TD3 (SB3), recherche d'hyperparamètres sur la validation ; hypothèses figées ; lancement de la grille principale et des ablations | Tags `v0.4-sb3`, `v0.5-experiments` |
@@ -168,7 +168,7 @@ solution optimale du pas t−1 : c'est ce qu'un opérateur peut réellement dép
 | SOUAYEB Oussama | Analyse et figures | `make_figures.py`, tests statistiques (Wilcoxon, Holm, bootstrap), tableaux |
 | ZIADI Idriss Yacine | Rédaction et reproductibilité | rédaction du rapport et du README, relecture finale, reproduction dans un environnement propre |
 
-Les décisions de modélisation sont tracées dans `docs/` (audit des pièges, hypothèses).
+Les décisions de modélisation ont été prises en commun.
 
 ---
 
@@ -260,7 +260,7 @@ commit propre.
   rapporté à part (§ 5.4).
 - **Statistiques** : Wilcoxon apparié sur les jours (agent moyenné sur les 5 seeds), correction de Holm,
   IC 95 % par bootstrap hiérarchique (on rééchantillonne les seeds, puis les jours).
-- **Chronologie** : les hypothèses ont été versionnées (`docs/hypothesis.md`) avant le lancement de la
+- **Chronologie** : les hypothèses ont été versionnées (commit `2a10fa2`) avant le lancement de la
   grille finale. H2 a été formulée après avoir vu uniquement les résultats des **références** sur le
   test, avant tout résultat d'agent. Tout ce qui n'est pas dans ce document est qualifié
   d'**exploratoire**.
