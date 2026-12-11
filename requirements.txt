@@ -8,6 +8,7 @@ networkx==3.7
 numpy==2.5.5
 scipy==1.18.1
 pandas==3.1.2
+tabulate==0.10.0
 matplotlib==3.11.2
 pyyaml==6.0.4
 stable-baselines3==2.9.2
