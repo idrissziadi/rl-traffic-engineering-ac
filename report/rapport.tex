@@ -41,7 +41,7 @@
 \vspace*{\stretch{1}}
 \begin{center}
   {\large Apprentissage par renforcement}\\[0.3cm]
-  {\normalsize 3\textsuperscript{e} année du cycle supérieur — Master}
+  {\normalsize 3\textsuperscript{e} année du cycle supérieur, Master}
 \end{center}
 \vspace*{\stretch{1.5}}
 \begin{center}
@@ -67,6 +67,24 @@
 \end{center}
 \end{titlepage}
 
+\section*{Résumé}
+Nous étudions si un agent Acteur-Critique (AC) à actions continues répartit mieux le trafic qu'une
+répartition fixe, en minimisant l'utilisation du lien le plus chargé (MLU). L'agent choisit, toutes les
+15 minutes, la part du trafic de chaque paire source-destination envoyée sur chacun de ses trois chemins
+candidats. Nous l'évaluons sur deux topologies à capacités hétérogènes (6 et 10 nœuds), avec un trafic
+diurne, des pics soudains, quatre niveaux de charge et des jours de test strictement séparés de
+l'entraînement. Nous le comparons à huit références sans apprentissage, dont un LP oracle, ainsi qu'à SAC
+et TD3. Sur 5 seeds et 30 jours de test par case, l'AC réduit la MLU d'environ 42\,\% par rapport à
+l'ECMP sur les chemins candidats (hypothèse H1 soutenue, Wilcoxon avec correction de Holm). En revanche,
+il fait 10 à 25\,\% moins bien qu'un LP statique résolu une fois sur la matrice moyenne (H2 non
+soutenue) : la politique apprise change peu son routage et réagit mal aux pics. SAC fait un peu mieux à
+budget égal en pas, pour environ 70 fois plus de calcul. Sur ces réseaux, aucun agent ne bat un LP
+résolu à chaque pas sur la dernière matrice mesurée.
+
+\medskip
+\textbf{Mots-clés :} ingénierie de trafic, apprentissage par renforcement, Acteur-Critique, actions
+continues, MLU, programmation linéaire.
+
 \tableofcontents
 \newpage
 
@@ -82,15 +100,15 @@ retarde la congestion. Dans la pratique, on trouve trois grandes familles d'appr
 \begin{itemize}
   \item \textbf{le routage statique}, par le plus court chemin ou l'ECMP (\emph{Equal-Cost Multi-Path},
         Hopps, 2000), qui coupe le trafic en parts égales ;
-  \item \textbf{l'optimisation}, par programmation linéaire sur la matrice de trafic mesurée, ou par
-        réglage des poids OSPF (Fortz \& Thorup, 2000) ;
-  \item \textbf{plus récemment, l'apprentissage par renforcement profond}, qui associe directement l'état
+  \item \textbf{l'optimisation}, par programmation linéaire (LP, \emph{linear programming}) sur la matrice de trafic mesurée, ou par
+        réglage des poids OSPF (\emph{Open Shortest Path First} ; Fortz \& Thorup, 2000) ;
+  \item \textbf{plus récemment, l'apprentissage par renforcement (RL) profond}, qui associe directement l'état
         du réseau à une configuration de routage (Valadarsky et al., 2017 ; Xu et al., 2018). Il sert
         aussi à accélérer ou décentraliser le TE à grande échelle (Teal, Xu et al., 2023 ; RedTE, Gui et
         al., 2024).
 \end{itemize}
 Les parts de trafic sont des \textbf{nombres réels}. Un agent qui les choisit a donc besoin d'un espace
-d'actions continu, d'où une politique gaussienne de type \textbf{Acteur-Critique}.
+d'actions continu, d'où une politique gaussienne de type \textbf{Acteur-Critique} (AC).
 
 \subsection{Question et hypothèses testables}
 La question du sujet est : \emph{un agent Acteur-Critique à actions continues peut-il mieux répartir le
@@ -141,6 +159,9 @@ Topologie & Nœuds & Liens & Paires OD & Paires pilotées & Part du volume & Dim
   \item \textbf{\abi} est inspiré du réseau Abilene (Chicago fusionné avec Indianapolis). Le cœur est à
         40 unités ; le lien STTL--DNVR est réduit à 10 unités et trois raccourcis à 10 unités sont ajoutés
         (LOSA--DNVR, DNVR--IPLS, KSCY--ATLA), absents du réseau réel.
+        Les nœuds portent les codes d'Abilene : Seattle (STTL), Sunnyvale (SNVA), Los Angeles (LOSA),
+        Denver (DNVR), Kansas City (KSCY), Houston (HSTN), Indianapolis (IPLS), Atlanta (ATLA),
+        Washington (WASH) et New York (NYCM).
 \end{itemize}
 
 \textbf{Capacités hétérogènes, choisies volontairement.} Avec des capacités uniformes, le plus court
@@ -160,7 +181,7 @@ masses sont les populations des métropoles desservies ; sur \toy, elles sont lo
 une \textbf{journée de 96 pas de 15 minutes}. La demande combine :
 \begin{itemize}
   \item un profil diurne, avec un creux la nuit, des pics à 9\,h et 20\,h et un plateau l'après-midi ;
-  \item un bruit log-normal \textbf{AR(1)} ($\rho = 0{,}8$), sans lequel la demande passée ne permettrait
+  \item un bruit log-normal \textbf{autorégressif d'ordre 1 (AR)}, noté AR(1) ($\rho = 0{,}8$), sans lequel la demande passée ne permettrait
         pas de prédire la demande suivante ;
   \item des \textbf{pics soudains}, en nombre $1 + \text{Poisson}(2)$ par jour, sur 1 ou 2 paires, avec un
         facteur $\times 2$ à $\times 4$ pendant 2 à 8 pas.
@@ -233,22 +254,22 @@ $t$ la solution optimale du pas $t-1$ : c'est ce qu'un opérateur peut réelleme
 % ================================================================ 3
 \section{Organisation}
 
-\subsection{Planning de la semaine (prévisionnel)}
+\subsection{Planning de la semaine (du 7 au 11 décembre 2026)}
 \begin{table}[H]
 \centering\small
 \begin{tabularx}{\textwidth}{@{}l Y l@{}}
 \toprule
 Jour & Objectifs & Livrables\\
 \midrule
-Lundi & Lecture du sujet et des références ; audit des pièges ; choix de
+Lundi 7/12 & Lecture du sujet et des références ; audit des pièges ; choix de
 modélisation ; mise en place du dépôt, de l'environnement Python et des tests & Plan validé, squelette\\
-Mardi & Topologies, chemins, générateur de trafic, calibration ; environnement Gymnasium et tests
+Mardi 8/12 & Topologies, chemins, générateur de trafic, calibration ; environnement Gymnasium et tests
 (\code{check\_env}) & Tag \code{v0.1-env}\\
-Mercredi & Références (SP, ECMP, InvCap, LP en deux étapes, LP($t-1$), glouton, flot multi-commodités),
+Mercredi 9/12 & Références (SP, ECMP, InvCap, LP en deux étapes, LP($t-1$), glouton, flot multi-commodités),
 métriques, pipeline d'évaluation ; Acteur-Critique maison & \code{v0.2-baselines}, \code{v0.3-a2c}\\
-Jeudi & SAC et TD3 (SB3), recherche d'hyperparamètres sur la validation ; hypothèses figées ; grille
+Jeudi 10/12 & SAC et TD3 (SB3), recherche d'hyperparamètres sur la validation ; hypothèses figées ; grille
 principale et ablations & \code{v0.4-sb3}, \code{v0.5-experiments}\\
-Vendredi & Évaluation, robustesse (OOD, panne de lien), figures et tableaux, rédaction du rapport,
+Vendredi 11/12 & Évaluation, robustesse (OOD, panne de lien), figures et tableaux, rédaction du rapport,
 relecture, reproduction dans un environnement propre & \code{v1.0-report}\\
 \bottomrule
 \end{tabularx}
@@ -385,7 +406,7 @@ un commit propre.
     agents sont évalués en mode \textbf{déterministe} ($\tanh(\mu)$) avec le checkpoint retenu sur la
     validation ; le mode stochastique est rapporté à part (\S\,\ref{sec:formes}).
   \item \textbf{Statistiques :} Wilcoxon apparié sur les jours (agent moyenné sur les 5 seeds), correction
-    de Holm, IC 95\,\% par bootstrap hiérarchique (on rééchantillonne les seeds, puis les jours).
+    de Holm, intervalles de confiance (IC) à 95\,\% par bootstrap hiérarchique (on rééchantillonne les seeds, puis les jours).
   \item \textbf{Chronologie :} les hypothèses ont été versionnées (commit \code{2a10fa2}) avant le
     lancement de la grille finale. H2 a été formulée après avoir vu uniquement les résultats des
     \textbf{références} sur le test, avant tout résultat d'agent. Tout ce qui n'est pas dans ce document
@@ -393,7 +414,7 @@ un commit propre.
   \item \textbf{Noms :} dans les tableaux générés, « Greedy(t-1) » désigne le glouton($t-1$) et
     « LP-static » le LP statique.
   \item Tous les chiffres sont lus dans \code{results/tables/}, générés par \code{scripts/make\_figures.py}
-    à partir des CSV de \code{results/csv/}.
+    à partir des fichiers de valeurs séparées par des virgules (CSV) de \code{results/csv/}.
 \end{itemize}
 
 \subsection{Les références : il y a une marge, et un LP statique en capture déjà l'essentiel}
@@ -414,7 +435,8 @@ LP($t-1$) & 0,421 & 0,465\\
 LP-oracle (borne inférieure) & 0,381 & 0,438\\
 \bottomrule
 \end{tabular}\end{adjustbox}
-\caption{Références sans apprentissage.}
+\caption{Références sans apprentissage, charge 0,9 : l'ECMP-K est à plus du double de l'oracle, alors que
+LP-static n'en est qu'à 12 à 19\,\%.}
 \end{table}
 
 \begin{itemize}
@@ -431,6 +453,8 @@ LP-oracle (borne inférieure) & 0,381 & 0,438\\
 \end{itemize}
 
 \subsection{Résultat principal : MLU des agents}
+La figure \ref{fig:central} résume le résultat principal : à toutes les charges, les agents se placent
+entre l'ECMP-K et les LP, plus près des LP.
 
 \begin{figure}[H]
 \centering
@@ -684,7 +708,8 @@ AC-parts[long] & 0,870 & 0,678\\
 SAC-parts & 0,672 & 0,658\\
 \bottomrule
 \end{tabular}\end{adjustbox}
-\caption{Test hors distribution.}
+\caption{Test hors distribution : sur \abi, l'AC-parts recule derrière LP-static (0,785 contre 0,680),
+alors que SAC reste à son niveau (0,672).}
 \end{table}
 
 \begin{itemize}
@@ -863,7 +888,7 @@ qu'à le rendre meilleur. Trois pistes semblent les plus prometteuses :
   \item Haarnoja, T. et al. (2018). \emph{Soft Actor-Critic: Off-Policy Maximum Entropy Deep
     Reinforcement Learning with a Stochastic Actor}. ICML.
   \item Henderson, P. et al. (2018). \emph{Deep Reinforcement Learning that Matters}. AAAI.
-  \item Hopps, C. (2000). \emph{Analysis of an Equal-Cost Multi-Path Algorithm}. RFC 2992.
+  \item Hopps, C. (2000). \emph{Analysis of an Equal-Cost Multi-Path Algorithm}. Request for Comments (RFC) 2992.
   \item Kandula, S., Katabi, D., Davie, B. \& Charny, A. (2005). \emph{Walking the tightrope: responsive
     yet stable traffic engineering}. ACM SIGCOMM.
   \item Mnih, V. et al. (2016). \emph{Asynchronous Methods for Deep Reinforcement Learning}. ICML.
