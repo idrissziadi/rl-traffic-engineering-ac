@@ -1,0 +1,25 @@
+# Small hyper-parameter search, on the VALIDATION days only, with seeds (100, 101) that are
+# disjoint from the final seeds (0-4). toy6, form A. Criterion: mean best validation MLU.
+runs_dir: runs/hpsearch
+jobs: 12
+entries:
+  - algos: [ac]
+    topos: [toy6]
+    forms: [paths]
+    seeds: [100, 101]
+    steps: 150000
+    variants:
+      lr3e-4_ent0_std-0.5: [agent.lr_actor=3.0e-4, agent.ent_coef=0.0]
+      lr1e-3_ent0_std-0.5: [agent.lr_actor=1.0e-3, agent.ent_coef=0.0]
+      lr3e-4_ent1e-3_std-0.5: [agent.lr_actor=3.0e-4, agent.ent_coef=1.0e-3]
+      lr1e-3_ent1e-3_std-0.5: [agent.lr_actor=1.0e-3, agent.ent_coef=1.0e-3]
+      lr3e-4_ent0_std-1: [agent.lr_actor=3.0e-4, agent.ent_coef=0.0, agent.log_std_init=-1.0]
+      lr1e-3_ent0_std-1: [agent.lr_actor=1.0e-3, agent.ent_coef=0.0, agent.log_std_init=-1.0]
+  - algos: [sac, td3]
+    topos: [toy6]
+    forms: [paths]
+    seeds: [100, 101]
+    steps: 50000
+    variants:
+      lr3e-4: [agent.learning_rate=3.0e-4]
+      lr1e-3: [agent.learning_rate=1.0e-3]
