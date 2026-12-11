@@ -33,3 +33,6 @@ report/*.aux
 report/*.log
 report/*.out
 report/*.toc
+report/*.bbl
+report/*.blg
+report/*.loa

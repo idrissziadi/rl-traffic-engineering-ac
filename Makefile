@@ -45,7 +45,7 @@ figures:            ## all figures and tables of the report, from results/csv on
 	$(PY) scripts/make_figures.py
 
 report:             ## compile report/rapport.tex into report/rapport.pdf
-	cd report && pdflatex -interaction=nonstopmode rapport.tex >/dev/null && pdflatex -interaction=nonstopmode rapport.tex >/dev/null
+	cd report && pdflatex -interaction=nonstopmode rapport.tex >/dev/null && bibtex rapport >/dev/null && pdflatex -interaction=nonstopmode rapport.tex >/dev/null && pdflatex -interaction=nonstopmode rapport.tex >/dev/null
 
 all: baselines hpsearch train eval figures
 
