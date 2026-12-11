@@ -20,10 +20,10 @@ def main() -> None:
     p.add_argument("experiment")
     p.add_argument("--quick", action="store_true")
     args = p.parse_args()
-    runs_dir = RUNS_DIR / args.experiment
+    runs_dir = RUNS_DIR / ("quick" if args.quick else "") / args.experiment
     out = RESULTS_DIR / ("quick" if args.quick else "") / "csv"
     out.mkdir(parents=True, exist_ok=True)
-    rows, curves = [], []
+    rows, curves, hparams = [], [], {}
     for meta_path in sorted(runs_dir.glob("*/meta.json")):
         meta = json.loads(meta_path.read_text())
         cfg = meta["config"]
@@ -46,6 +46,13 @@ def main() -> None:
                 "total_steps": cfg["agent"]["total_steps"],
             }
         )
+        key = (info["method"], cfg["topo"])
+        if info["seed"] == 0 or key not in hparams:
+            hparams[key] = {
+                "Méthode": info["method"],
+                "Topologie": cfg["topo"],
+                **{k: str(v) for k, v in cfg["agent"].items()},
+            }
         curve = pd.read_csv(meta_path.parent / "learning_curve.csv")
         for k, v in info.items():
             curve[k] = v
@@ -54,6 +61,11 @@ def main() -> None:
         raise SystemExit(f"No runs in {runs_dir}")
     pd.DataFrame(rows).to_csv(out / f"runs_{args.experiment}.csv", index=False)
     pd.concat(curves).to_csv(out / f"learning_curves_{args.experiment}.csv", index=False)
+    hp = pd.DataFrame(list(hparams.values()))
+    hp = hp.drop_duplicates(subset=[c for c in hp.columns if c != "Topologie"])
+    hp.drop(columns="Topologie").T.reset_index().to_csv(
+        out / f"hyperparams_{args.experiment}.csv", index=False, header=False
+    )
     print(f"collected {len(rows)} runs of '{args.experiment}' into {out}")
 
 

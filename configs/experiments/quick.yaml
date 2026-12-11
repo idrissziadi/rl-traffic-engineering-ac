@@ -1,5 +1,5 @@
 # make quick: a reduced end-to-end check (< 5 min on a laptop).
-runs_dir: runs/quick
+runs_dir: runs/quick/main
 jobs: 4
 quick: true
 entries:
