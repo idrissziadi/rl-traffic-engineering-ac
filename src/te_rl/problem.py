@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-from te_rl.paths import PathSet, build_path_set
+from te_rl.paths import PathSet, build_path_set, invcap_incidence
 from te_rl.topology import Topology, build_topology
 from te_rl.traffic import (
     ScenarioSet,
@@ -40,9 +40,15 @@ def masked_softmax(logits: np.ndarray, mask: np.ndarray) -> np.ndarray:
 
 
 class TECore:
-    """Link loads as a sum of flows: ``load = A^T (d * x) + background``."""
+    """Link loads as a sum of flows: ``load = A^T (d * x) + background``.
 
-    def __init__(self, topo: Topology, paths: PathSet, active_idx: np.ndarray) -> None:
+    Background (non-controlled) pairs follow a fixed route given by ``bg_incidence``
+    (``(n_od, E)``, rows of controlled pairs are ignored).
+    """
+
+    def __init__(
+        self, topo: Topology, paths: PathSet, active_idx: np.ndarray, bg_incidence: np.ndarray
+    ) -> None:
         self.capacity = topo.capacity
         self.active_idx = np.asarray(active_idx, dtype=np.int64)
         all_idx = np.arange(paths.n_od)
@@ -53,7 +59,7 @@ class TECore:
         self.n_pairs, self.k, self.n_arcs = self.incidence.shape
         self.n_od = paths.n_od
         self._inc_flat = self.incidence.reshape(self.n_pairs * self.k, self.n_arcs)
-        self._bg_inc = paths.sp_incidence[self.bg_idx]  # (B, E)
+        self._bg_inc = bg_incidence[self.bg_idx]  # (B, E)
 
     def background_load(self, demand: np.ndarray) -> np.ndarray:
         """Load of non-controlled pairs (routed on their shortest path), ``(..., E)``."""
@@ -180,7 +186,14 @@ def make_problem(topo_name: str, ood: bool = False) -> TEProblem:
     nominal_od = gravity_od(topo.nodes, paths.od_pairs, node_masses(topo.nodes, gcfg))
     n_active = int(tcfg["active_pairs"])
     active_idx = np.sort(np.argsort(-nominal_od, kind="stable")[:n_active])
-    core = TECore(topo, paths, active_idx)
+    bg_mode = tcfg.get("background_routing", "invcap")
+    if bg_mode == "invcap":
+        bg_inc = invcap_incidence(topo, paths.od_pairs)
+    elif bg_mode == "min_hop":
+        bg_inc = paths.sp_incidence
+    else:
+        raise ValueError(f"Unknown background_routing {bg_mode!r}")
+    core = TECore(topo, paths, active_idx, bg_inc)
 
     nominal_gen = TrafficGenerator(nominal_od, active_idx, traffic_cfg, ood=False)
     ecmp = core.ecmp_k_splits()

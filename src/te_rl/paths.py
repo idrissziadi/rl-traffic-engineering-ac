@@ -101,3 +101,21 @@ def build_path_set(topo: Topology, k: int, max_stretch: int, n_candidates: int) 
         mask=mask,
         hops=hops,
     )
+
+
+def invcap_incidence(topo: Topology, od_pairs: tuple[tuple[str, str], ...]) -> np.ndarray:
+    """``(n_od, n_arcs)`` incidence of the OSPF route with InvCap weights (``w_e = 1/c_e``).
+
+    InvCap is the default IGP weight setting of common routers (cost = reference
+    bandwidth / link bandwidth). Traffic that is not controlled by the TE agent follows it.
+    """
+    arc_idx = topo.arc_index()
+    inc = np.zeros((len(od_pairs), topo.n_arcs))
+
+    def weight(u: str, v: str, attr: dict) -> float:
+        return 1.0 / attr["capacity"]
+
+    for i, (s, d) in enumerate(od_pairs):
+        p = nx.shortest_path(topo.graph, s, d, weight=weight)
+        inc[i, [arc_idx[a] for a in path_arcs(tuple(p))]] = 1.0
+    return inc

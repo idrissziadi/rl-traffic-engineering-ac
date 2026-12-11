@@ -32,3 +32,4 @@ paths:
   max_stretch: 2
   n_candidates: 60
 active_pairs: 24
+background_routing: invcap  # non-controlled pairs follow OSPF with InvCap weights (1/c)

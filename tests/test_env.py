@@ -9,6 +9,7 @@ import pytest
 from gymnasium.utils.env_checker import check_env as gym_check_env
 
 from te_rl.env import BatchedTEEnv, TrafficEngineeringEnv, load_env_config, smooth_max
+from te_rl.paths import invcap_incidence
 from te_rl.problem import ActionMapper, masked_softmax
 
 
@@ -59,7 +60,7 @@ def test_loads_match_manual_computation(toy6, day) -> None:
             for k in range(core.k):
                 manual += d[od] * splits[p, k] * toy6.paths.incidence[od, k]
         else:
-            manual += d[od] * toy6.paths.incidence[od, 0]
+            manual += d[od] * invcap_incidence(toy6.topo, toy6.paths.od_pairs)[od]
     np.testing.assert_allclose(core.loads(d, splits), manual)
     # total load = sum over pairs of demand x path length
     np.testing.assert_allclose(manual.sum(), _volume_hops(toy6, d, splits))
@@ -68,7 +69,8 @@ def test_loads_match_manual_computation(toy6, day) -> None:
 def _volume_hops(pb, d, splits) -> float:
     core = pb.core
     act = (d[core.active_idx, None] * splits * core.hops).sum()
-    bg = (d[core.bg_idx] * pb.paths.hops[core.bg_idx, 0]).sum()
+    bg_hops = invcap_incidence(pb.topo, pb.paths.od_pairs)[core.bg_idx].sum(-1)
+    bg = (d[core.bg_idx] * bg_hops).sum()
     return float(act + bg)
 
 
