@@ -21,7 +21,7 @@ Prérequis : Python ≥ 3.10 et `make`.
 git clone <url-du-depot> rl-traffic-engineering-ac
 cd rl-traffic-engineering-ac
 make install          # crée .venv et installe les versions épinglées (PyTorch CPU)
-make test             # 57 tests, environ 1 min
+make test             # 57 tests, quelques secondes
 ```
 
 `make install` exécute :
@@ -34,7 +34,7 @@ python3 -m venv .venv
 
 Sous Debian ou Ubuntu, si `python3 -m venv` échoue faute d'`ensurepip`, installez `python3-venv`.
 Vous pouvez aussi utiliser `uv` :
-`uv venv .venv && uv pip install --python .venv/bin/python -r requirements.txt -e .`
+`uv venv .venv && uv pip install --python .venv/bin/python --index-strategy unsafe-best-match -r requirements.txt -e .`
 
 ## Reproduire les résultats
 
