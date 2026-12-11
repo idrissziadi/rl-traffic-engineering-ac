@@ -42,7 +42,9 @@ class Policy:
         self._act = act
 
     def act_fn(self, deterministic: bool, seed: int = 0) -> Callable[[np.ndarray], np.ndarray]:
+        # AC samples with this generator; SB3 samples with torch's global RNG, seeded once here.
         gen = torch.Generator().manual_seed(seed)
+        torch.manual_seed(seed)
         return lambda obs: self._act(obs, deterministic, gen)
 
     def inference_timing(self, sset: ScenarioSet) -> dict[str, float]:
