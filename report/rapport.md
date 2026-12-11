@@ -1,7 +1,8 @@
 # Répartir le trafic avec des actions continues : un Acteur-Critique pour l'ingénierie de trafic
 
 *Sujet 8 — Projet d'apprentissage par renforcement*
-*Groupe : [Nom Étudiant 1], [Nom Étudiant 2], [Nom Étudiant 3], [Nom Étudiant 4], [Nom Étudiant 5]*
+*Groupe : BOUKAKIOU Rayan, HAMROUN Mouhamed Ali, HAMZA Omar, LADOUL Mahdi, SOUAYEB Oussama,
+ZIADI Idriss Yacine*
 
 ---
 
@@ -160,11 +161,12 @@ solution optimale du pas t−1 : c'est ce qu'un opérateur peut réellement dép
 
 | Membre | Rôle principal | Contributions |
 |---|---|---|
-| [Nom Étudiant 1] | Environnement et données | `topology.py`, `paths.py`, `traffic.py`, `env.py`, tests de l'environnement |
-| [Nom Étudiant 2] | Références et optimisation | `baselines.py` (LP HiGHS, glouton, flot multi-commodités), `metrics.py`, temps de calcul |
-| [Nom Étudiant 3] | Acteur-Critique maison | `agents/ac_gaussian.py`, tests (log-prob, GAE), ablations |
-| [Nom Étudiant 4] | Algorithmes avancés et expériences | `agents/sb3_runner.py`, recherche d'hyperparamètres, orchestration de la grille, reproductibilité |
-| [Nom Étudiant 5] | Analyse et rapport | `make_figures.py`, tests statistiques, rédaction, relecture finale |
+| BOUKAKIOU Rayan | Environnement et données | `topology.py`, `paths.py`, `traffic.py`, `env.py`, tests de l'environnement |
+| HAMROUN Mouhamed Ali | Références et optimisation | `baselines.py` (LP HiGHS, glouton, flot multi-commodités), `metrics.py`, temps de calcul |
+| HAMZA Omar | Acteur-Critique maison | `agents/ac_gaussian.py`, tests (log-prob, GAE), ablations |
+| LADOUL Mahdi | Algorithmes avancés et expériences | `agents/sb3_runner.py`, recherche d'hyperparamètres, orchestration de la grille, reproductibilité |
+| SOUAYEB Oussama | Analyse et figures | `make_figures.py`, tests statistiques (Wilcoxon, Holm, bootstrap), tableaux |
+| ZIADI Idriss Yacine | Rédaction et reproductibilité | rédaction du rapport et du README, relecture finale, reproduction dans un environnement propre |
 
 Les décisions de modélisation sont tracées dans `docs/` (audit des pièges, hypothèses).
 
