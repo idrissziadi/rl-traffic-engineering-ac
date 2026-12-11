@@ -276,6 +276,8 @@ def cmd_agents(args: argparse.Namespace) -> None:
             if sset.split == "test" and info["variant"] == "main":
                 timing.append({**info, "topo": topo, **policy.inference_timing(sset)})
         print(f"evaluated {run_dir.name}", flush=True)
+    if splits_rows:
+        _export_lp_splits(cache, splits_rows)
     pd.concat(frames).to_csv(out / f"days_agents_{runs_dir.name}.csv", index=False)
     pd.concat(spikes).to_csv(out / f"spikes_agents_{runs_dir.name}.csv", index=False)
     if ts:
@@ -330,6 +332,28 @@ def _export_agent_day(problem, sset, label, info, hist, ts, splits_rows, util_ro
                         "util": hist["util"][d, t, e],
                     }
                 )
+
+
+def _export_lp_splits(cache, splits_rows) -> None:
+    """LP-oracle split ratios of the spike pairs of the representative day (reference)."""
+    for (_, split), (problem, sset, lp) in cache.items():
+        if split != "test":
+            continue
+        d = representative_day(sset)
+        for od in sset.events[d][0].pairs:
+            p = int(np.flatnonzero(problem.core.active_idx == od)[0])
+            for t in range(problem.steps):
+                for k in np.flatnonzero(problem.core.mask[p]):
+                    splits_rows.append(
+                        {
+                            "topo": problem.name,
+                            "method": "LP-oracle",
+                            "pair": "->".join(problem.paths.od_pairs[od]),
+                            "step": t,
+                            "path": int(k),
+                            "split": lp.oracle_splits[d, t, p, k],
+                        }
+                    )
 
 
 def main() -> None:
