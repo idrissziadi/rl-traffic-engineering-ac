@@ -5,7 +5,7 @@ export OMP_NUM_THREADS = 1
 export OPENBLAS_NUM_THREADS = 1
 export MKL_NUM_THREADS = 1
 
-.PHONY: install test lint baselines hpsearch train eval figures all quick clean
+.PHONY: install test lint baselines hpsearch train eval figures report all quick clean
 
 install:            ## create the virtual env and install pinned CPU dependencies
 	python3 -m venv .venv
@@ -43,6 +43,9 @@ eval:               ## evaluate every trained agent, robustness to a link failur
 
 figures:            ## all figures and tables of the report, from results/csv only
 	$(PY) scripts/make_figures.py
+
+report:             ## compile report/rapport.tex into report/rapport.pdf
+	cd report && pdflatex -interaction=nonstopmode rapport.tex >/dev/null && pdflatex -interaction=nonstopmode rapport.tex >/dev/null
 
 all: baselines hpsearch train eval figures
 
