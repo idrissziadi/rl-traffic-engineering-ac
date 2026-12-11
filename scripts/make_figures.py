@@ -605,6 +605,49 @@ def table_ood_failure(ctx: Ctx, days: pd.DataFrame) -> None:
         )
 
 
+def table_diagnostic(ctx: Ctx, days: pd.DataFrame) -> None:
+    """Post-hoc diagnostic: softmax temperature of the hand-written AC (exploratory)."""
+    diag = ctx.read("days_agents_diagnostic.csv")
+    if diag is None:
+        return
+    d = pd.concat([det(days), diag[diag.eval_mode == "det"]], ignore_index=True)
+    d["load"] = d["load"].round(2)
+    d = d[(d.split == "test") & d.spiky & d.load.isin(H_LOADS)]
+    methods = [
+        "AC-parts",
+        "AC-parts[tau1]",
+        "AC-parts[long]",
+        "AC-parts[tau1_long]",
+        "SAC-parts",
+        "LP-static",
+        "LP(t-1)",
+        "LP-oracle",
+    ]
+    rows = []
+    for topo in TOPO_TITLES:
+        for method in methods:
+            g = d[(d.topo == topo) & (d.method == method)]
+            if g.empty:
+                continue
+            rows.append(
+                {
+                    "Topologie": topo,
+                    "Méthode": method,
+                    "MLU moy.": round(g.mean_mlu.mean(), 3),
+                    "Part du chemin principal": round(g.max_share.mean(), 3),
+                    "Churn ‖Δx‖₁": round(g.churn.mean(), 4),
+                }
+            )
+    ctx.save_table(
+        pd.DataFrame(rows),
+        "table_diagnostic",
+        "Diagnostic post-hoc : température du softmax de l'AC (τ = 3 contre τ = 1)",
+        "Expérience ajoutée après observation des résultats (exploratoire, non "
+        "pré-enregistrée). Test, avec pics, charges 0,7 à 1,1 ; 5 seeds. "
+        "« Part du chemin principal » : moyenne de max_k x_pk (1 = un seul chemin).",
+    )
+
+
 def table_ablations(ctx: Ctx) -> pd.DataFrame | None:
     ab = ctx.read("days_agents_ablations.csv")
     if ab is None:
@@ -687,7 +730,13 @@ def fig_learning_curves(ctx: Ctx) -> None:
                 ax.plot(x, mu, color=c, ls=ls, lw=1.4, label=method)
                 ax.fill_between(x, mu - half, mu + half, color=c, alpha=0.15, lw=0)
             ax.set_title(TOPO_TITLES[topo])
-            ax.set_xlabel("pas d'environnement")
+            ax.set_xlabel(
+                "pas d'environnement (milliers)" if not long_variant else "pas d'environnement"
+            )
+            if not long_variant:
+                ax.xaxis.set_major_formatter(
+                    matplotlib.ticker.FuncFormatter(lambda v, _: f"{v / 1000:.0f}")
+                )
             ax.set_ylabel("MLU moyenne en validation")
             if long_variant:
                 ax.set_xscale("log")
@@ -1055,6 +1104,7 @@ def main() -> None:
     table_mcf(ctx)
     table_ood_failure(ctx, days)
     abl = table_ablations(ctx)
+    table_diagnostic(ctx, days)
     fig_learning_curves(ctx)
     fig_central(ctx, summ)
     fig_timeseries(ctx)
