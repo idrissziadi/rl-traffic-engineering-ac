@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import os
 import subprocess
 import sys
 import time
@@ -18,6 +19,10 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from te_rl.utils import CONFIG_DIR, PROJECT_ROOT, load_yaml
+
+# One thread per run for every numeric library: runs are parallelised across processes,
+# and BLAS thread pools would otherwise oversubscribe the cores.
+SINGLE_THREAD_ENV = {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "MKL_NUM_THREADS": "1"}
 
 
 def expand(exp: dict) -> list[list[str]]:
@@ -93,8 +98,9 @@ def main() -> None:
 
     def run(cmd: list[str]) -> int:
         name = run_dir_of(cmd).name
+        env = {**os.environ, **SINGLE_THREAD_ENV}
         with open(log_dir / f"{name}.log", "w", encoding="utf-8") as log:
-            code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT).returncode
+            code = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env).returncode
         print(
             f"[{time.perf_counter() - t0:7.0f}s] {'OK ' if code == 0 else 'ERR'} {name}", flush=True
         )
