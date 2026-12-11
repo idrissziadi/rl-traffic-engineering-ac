@@ -27,15 +27,18 @@ hpsearch:           ## small validation-only hyper-parameter search
 	$(PY) scripts/run_grid.py hpsearch --jobs $(JOBS)
 	$(PY) scripts/collect_runs.py hpsearch
 
-train:              ## main grid (80 runs) and ablations (30 runs)
+train:              ## main grid (80 runs), ablations (30 runs), post-hoc diagnostic (20 runs)
 	$(PY) scripts/run_grid.py main --jobs $(JOBS)
 	$(PY) scripts/run_grid.py ablations --jobs $(JOBS)
+	$(PY) scripts/run_grid.py diagnostic --jobs $(JOBS)
 
 eval:               ## evaluate every trained agent, robustness to a link failure
 	$(PY) scripts/collect_runs.py main
 	$(PY) scripts/collect_runs.py ablations
+	$(PY) scripts/collect_runs.py diagnostic
 	$(PY) scripts/evaluate.py agents --runs-dir runs/main --jobs $(JOBS)
 	$(PY) scripts/evaluate.py agents --runs-dir runs/ablations --jobs $(JOBS)
+	$(PY) scripts/evaluate.py agents --runs-dir runs/diagnostic --jobs $(JOBS)
 	$(PY) scripts/evaluate_failure.py --runs-dir runs/main
 
 figures:            ## all figures and tables of the report, from results/csv only
