@@ -1,0 +1,18 @@
+Méthode,AC-parts[churn],AC-parts[current],AC-parts[gamma0],AC-parts[no_util],AC-parts[ref],AC-parts[smooth]
+hidden,"[64, 64]","[64, 64]","[64, 64]","[64, 64]","[64, 64]","[64, 64]"
+activation,tanh,tanh,tanh,tanh,tanh,tanh
+n_envs,8,8,8,8,8,8
+n_steps,8,8,8,8,8,8
+gamma,0.9,0.9,0.0,0.9,0.9,0.9
+gae_lambda,0.95,0.95,0.95,0.95,0.95,0.95
+lr_actor,0.001,0.001,0.001,0.001,0.001,0.001
+lr_critic,0.001,0.001,0.001,0.001,0.001,0.001
+ent_coef,0.0,0.0,0.0,0.0,0.0,0.0
+max_grad_norm,0.5,0.5,0.5,0.5,0.5,0.5
+log_std_init,-0.5,-0.5,-0.5,-0.5,-0.5,-0.5
+log_std_min,-5.0,-5.0,-5.0,-5.0,-5.0,-5.0
+log_std_max,0.5,0.5,0.5,0.5,0.5,0.5
+normalize_advantages,True,True,True,True,True,True
+normalize_obs,True,True,True,True,True,True
+total_steps,600000,600000,600000,600000,600000,600000
+eval_freq,25000,25000,25000,25000,25000,25000
