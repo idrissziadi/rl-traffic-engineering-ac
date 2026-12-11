@@ -1,0 +1,16 @@
+# CPU-only PyTorch wheels come from the official PyTorch index.
+--index-url https://download.pytorch.org/whl/cpu
+--extra-index-url https://pypi.org/simple
+
+torch==2.15.0+cpu
+gymnasium==1.4.0
+networkx==3.7
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+matplotlib==3.11.2
+pyyaml==6.0.4
+stable-baselines3==2.9.2
+tensorboard==2.22.0
+pytest==9.2.0
+ruff==0.17.7
