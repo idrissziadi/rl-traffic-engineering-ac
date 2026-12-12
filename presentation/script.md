@@ -1,6 +1,6 @@
 # Script de la soutenance
 
-Texte oral qui accompagne les slides (`main.typ` / `main-latex.tex`), slide par slide.
+Texte oral qui accompagne les slides (`main.tex`), slide par slide.
 Durée visée : environ 18 minutes (24 slides, dont 6 slides de plan ou de chapitre très courtes).
 Les chiffres sont ceux du rapport ; ils viennent des CSV de `results/csv/`.
 

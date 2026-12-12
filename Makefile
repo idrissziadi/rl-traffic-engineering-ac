@@ -5,7 +5,7 @@ export OMP_NUM_THREADS = 1
 export OPENBLAS_NUM_THREADS = 1
 export MKL_NUM_THREADS = 1
 
-.PHONY: slides slides-tex install test lint baselines hpsearch train eval figures report all quick clean
+.PHONY: slides install test lint baselines hpsearch train eval figures report all quick clean
 
 install:            ## create the virtual env and install pinned CPU dependencies
 	python3 -m venv .venv
@@ -47,11 +47,8 @@ figures:            ## all figures and tables of the report, from results/csv on
 report:             ## compile report/rapport.tex into report/rapport.pdf
 	cd report && pdflatex -interaction=nonstopmode rapport.tex >/dev/null && bibtex rapport >/dev/null && pdflatex -interaction=nonstopmode rapport.tex >/dev/null && pdflatex -interaction=nonstopmode rapport.tex >/dev/null
 
-slides:             ## compile presentation/main.typ into presentation/main.pdf
-	cd presentation && typst compile --root .. main.typ
-
-slides-tex:         ## compile presentation/main-latex.tex (Beamer) into presentation/main-latex.pdf
-	cd presentation && pdflatex -interaction=nonstopmode main-latex.tex >/dev/null && pdflatex -interaction=nonstopmode main-latex.tex >/dev/null
+slides:             ## compile presentation/main.tex (Beamer) into presentation/main.pdf
+	cd presentation && pdflatex -interaction=nonstopmode main.tex >/dev/null && pdflatex -interaction=nonstopmode main.tex >/dev/null
 
 all: baselines hpsearch train eval figures
 
