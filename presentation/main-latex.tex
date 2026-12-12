@@ -1,0 +1,382 @@
+% Soutenance -- Sujet 8 : répartir le trafic avec des actions continues.
+% Version LaTeX (Beamer) de main.typ : même contenu, même thème vert, format 3:2.
+% Compilation : make slides-tex   (ou : pdflatex main-latex.tex, deux fois)
+% Tous les chiffres viennent des CSV de results/csv (voir le rapport).
+\documentclass[20pt]{beamer}
+\geometry{paperwidth=25.4cm,paperheight=16.93cm}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{tgheros}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[french]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
+\graphicspath{{../results/figures/}}
+
+% ------------------------------------------------------------------ couleurs
+\definecolor{matcha}{HTML}{5E8B65}
+\definecolor{lightmatcha}{HTML}{E3EDE4}
+\definecolor{grey}{HTML}{6B6B6B}
+\definecolor{lightgrey}{HTML}{EFEFEF}
+\definecolor{bargrey}{HTML}{A6A6A6}
+
+% ------------------------------------------------------------------ tailles
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{24}{29}}
+\makeatother
+\newcommand{\fs}[1]{\fontsize{#1}{1.2\dimexpr#1pt\relax}\selectfont}
+\newcommand{\szA}{\fontsize{18}{22}\selectfont}   % notes
+\newcommand{\szB}{\fontsize{20}{24}\selectfont}
+\newcommand{\szC}{\fontsize{22}{27}\selectfont}
+\newcommand{\szD}{\fontsize{28}{34}\selectfont}
+\newcommand{\szE}{\fontsize{32}{38}\selectfont}   % titres
+\newcommand{\szF}{\fontsize{44}{52}\selectfont}   % chiffres clés
+
+% ------------------------------------------------------------------ thème
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=black}
+\setbeamercolor{structure}{fg=matcha}
+\setbeamerfont{alerted text}{series=\bfseries}
+\setbeamercolor{alerted text}{fg=matcha}
+\setbeamersize{text margin left=1.2cm,text margin right=1.2cm}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{headline}{%
+  \ifdefined\insertframetitle
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.7cm,dp=0.2cm]{frametitle}
+    \hskip0.6cm\vbox to 2.7cm{\hsize=\dimexpr\paperwidth-1.2cm\relax\vfill
+      {\szA\color{white!85!matcha}\insertsectionhead\par}
+      {\szE\bfseries\color{white}\insertframetitle\par}\vskip0.15cm}
+  \end{beamercolorbox}\fi}
+\setbeamercolor{frametitle}{bg=matcha,fg=white}
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{\hskip0.6cm{\fs{14}\color{grey}Répartir le trafic avec des actions continues · IA}%
+  \hfill{\fs{14}\color{grey}\insertframenumber{} / \inserttotalframenumber}\hskip0.6cm}\vskip0.35cm}
+\renewcommand{\alert}[1]{{\bfseries\color{matcha}#1}}
+
+% ------------------------------------------------------------------ composants
+\newtcolorbox{card}[1][]{enhanced,colback=lightmatcha,colframe=matcha,boxrule=1.2pt,arc=8pt,
+  left=6pt,right=6pt,top=6pt,bottom=6pt,valign=center,
+  before upper={\centering\hyphenpenalty=10000\exhyphenpenalty=10000},#1}
+\newcommand{\Card}[2][]{\begin{card}[#1]#2\end{card}}
+\newcommand{\Dark}[2][]{\begin{card}[colback=matcha,#1]{\bfseries\color{white}#2}\end{card}}
+\newcommand{\Grey}[2][]{\begin{card}[colback=lightgrey,colframe=grey,#1]#2\end{card}}
+\newcommand{\nt}[1]{{\szA\color{grey}#1}}
+\newcommand{\msg}[1]{\begin{center}\begin{tcolorbox}[enhanced,hbox,colback=lightmatcha,frame hidden,arc=6pt,
+  left=10pt,right=10pt,top=4pt,bottom=4pt]{\szC #1}\end{tcolorbox}\end{center}}
+\newcommand{\arr}{{\color{matcha}\fontsize{30}{30}\selectfont$\rightarrow$}}
+\newcommand{\arrd}{{\color{matcha}\fontsize{30}{30}\selectfont$\downarrow$}}
+\newcommand{\bignum}[3][matcha]{\begin{center}{\szF\bfseries\color{#1}#2}\\[-0.1em]{\szA\color{grey}#3}\end{center}}
+\newcommand{\code}[1]{#1}
+
+% barre horizontale : \hb{étiquette}{valeur relative 0..1}{texte}{1 = mise en avant}
+\newcommand{\hb}[4]{%
+  \ifnum#4=1 {\szB\bfseries #1}\else{\szB #1}\fi &
+  \tikz[baseline=-0.5ex]{\fill[lightgrey,rounded corners=3pt] (0,-0.35) rectangle (11.5,0.35);
+    \ifnum#4=1 \fill[matcha,rounded corners=3pt] (0,-0.35) rectangle (11.5*#2,0.35);
+    \else \fill[bargrey,rounded corners=3pt] (0,-0.35) rectangle (11.5*#2,0.35);\fi} &
+  \ifnum#4=1 {\szB\bfseries #3}\else{\szB #3}\fi \\[2pt]}
+
+% étape numérotée
+\newcommand{\step}[3]{\begin{card}[height=4cm,valign=top,before upper={\raggedright\hyphenpenalty=10000}]
+  \tikz[baseline=-0.6ex]\node[circle,fill=matcha,inner sep=1.5pt,minimum size=0.85cm,text=white,font=\szA\bfseries]{#1};
+  {\szB\bfseries #2}\par\vspace{0.3em}{\szA #3}\end{card}}
+
+
+% \chapterslide{0} = plan général ; \chapterslide{i} = titre du chapitre i sur fond vert
+\newcommand{\chapname}[1]{\ifcase#1\or Introduction\or Méthodes\or Résultats\or Discussion\or Conclusion\fi}
+\newcommand{\planslide}{%
+  \begin{frame}{Plan}
+  \centering
+  \begin{tikzpicture}[x=4.4cm]
+    \draw[matcha!50,line width=3pt] (1,0) -- (5,0);
+    \foreach \i/\n/\d in {1/Introduction/{problème\\ hypothèses},2/Méthodes/{modèle, agent\\ protocole},
+                          3/Résultats/{MLU, pics\\ coûts},4/Discussion/{causes\\ de l'échec},5/Conclusion/{bilan\\ perspectives}}{%
+      \node[circle,fill=matcha,draw=white,line width=3pt,minimum size=1.8cm,text=white,font=\fs{30}\bfseries] at (\i,0) {\i};
+      \node[font=\fs{21}\bfseries,anchor=north] at (\i,-1.3) {\n};
+      \node[font=\szA,text=grey,align=center,anchor=north] at (\i,-2.3) {\d};}
+  \end{tikzpicture}
+  \end{frame}}
+\newcommand{\chapterslide}[1]{%
+  \ifnum#1=0
+  \planslide
+  \else
+  {\setbeamercolor{background canvas}{bg=matcha}\setbeamertemplate{footline}{}
+  \begin{frame}[plain]
+  \centering{\szF\bfseries\color{white}\chapname{#1}}
+  \end{frame}}
+  \fi}
+
+\begin{document}
+
+% ================================================================ titre
+{\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\centering
+\includegraphics[height=2.8cm]{esi_logo.png}\par\vspace{0.3cm}
+\begin{tcolorbox}[enhanced,colback=matcha,frame hidden,arc=0.3cm,width=0.92\linewidth,before upper={\centering},top=6pt,bottom=6pt]
+  {\szE\bfseries\color{white}Répartir le trafic avec des actions continues}
+\end{tcolorbox}
+{\szB\color{grey}Un Acteur-Critique gaussien pour l'ingénierie de trafic · Sujet 8}\par\vspace{0.5cm}
+\szA
+\begin{minipage}[t]{0.66\linewidth}\centering
+  {\bfseries\color{matcha}Réalisé par}\\[0.3em]
+  \begin{tabular}{@{}l@{\hspace{1.2cm}}l@{}}
+    BOUKAKIOU Rayan & LADOUL Mahdi\\
+    HAMROUN Mouhamed Ali & SOUAYEB Oussama\\
+    HAMZA Omar & ZIADI Idriss Yacine
+  \end{tabular}
+\end{minipage}%
+\begin{minipage}[t]{0.3\linewidth}\centering
+  {\bfseries\color{matcha}Encadré par}\\[0.3em] Dr.~MEZIANI Lila\\[0.4em]
+  {\bfseries\color{matcha}Module}\\ IA · 3\textsuperscript{e} année Master
+\end{minipage}\par\vspace{0.5cm}
+{\color{grey}Décembre 2026}
+\end{frame}}
+
+% ================================================================ introduction
+\chapterslide{0}
+
+\section{Introduction}
+\chapterslide{1}
+
+\begin{frame}{Le problème : répartir une demande}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[matcha,line width=9pt] (1,0) -- (10.5,2.5) -- (20,0);
+  \draw[matcha,line width=5pt] (1,0) -- (20,0);
+  \draw[matcha,line width=2pt] (1,0) -- (10.5,-2.5) -- (20,0);
+  \foreach \p/\t in {{(1,0)}/S,{(20,0)}/D}
+    \node[circle,fill=matcha,draw=matcha,line width=2pt,minimum size=1.5cm,text=white,font=\szC\bfseries] at \p {\t};
+  \foreach \p in {(10.5,2.5),(10.5,-2.5)}
+    \node[circle,fill=white,draw=matcha,line width=2pt,minimum size=1.5cm] at \p {};
+  \node[fill=white,font=\szC\bfseries] at (4.3,1.6) {60 \%};
+  \node[fill=white,font=\szC\bfseries] at (5.3,0) {30 \%};
+  \node[fill=white,font=\szC\bfseries] at (4.3,-1.6) {10 \%};
+\end{tikzpicture}
+\par\vspace{0.6cm}
+\begin{columns}[T]
+\column{0.47\linewidth}\Card[height=2.6cm]{Action : \alert{parts} $x_{pk}\in[0,1]$, toutes les 15 min}
+\column{0.47\linewidth}\Card[height=2.6cm]{Objectif : minimiser la \alert{MLU}\\ \nt{utilisation du lien le plus chargé}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Question et hypothèses}
+\msg{Un Acteur-Critique continu répartit-il mieux qu'une règle fixe ?}
+\vspace{0.4cm}
+\begin{columns}[T]
+\column{0.47\linewidth}\Card[height=5cm]{{\szD\bfseries\color{matcha}H1}\\ AC \alert{$\geq$ 10 \%} sous l'ECMP\\ \nt{répartition égale sur 3 chemins}}
+\column{0.47\linewidth}\Card[height=5cm]{{\szD\bfseries\color{matcha}H2}\\ AC sous le \alert{LP statique}\\ \nt{optimum figé sur la matrice moyenne}}
+\end{columns}
+\vspace{0.4cm}
+\centering\nt{Figées avant les expériences · Wilcoxon apparié + Holm · 30 jours de test}
+\end{frame}
+
+% ================================================================ méthodes
+\section{Méthodes}
+\chapterslide{2}
+
+\begin{frame}{Boucle de décision}
+\centering
+\begin{tikzpicture}[node distance=1.2cm,
+  box/.style={draw=matcha,line width=1.2pt,fill=lightmatcha,rounded corners=8pt,minimum height=3.2cm,align=center},
+  dbox/.style={box,fill=matcha,text=white,font=\bfseries},
+  ar/.style={-{Stealth[length=10pt]},matcha,line width=2pt}]
+  \node[dbox,minimum width=5cm] (traf) {Trafic\\ {\szA\mdseries diurne + pics}};
+  \node[box,minimum width=6.4cm,right=of traf] (res) {\alert{Réseau}\\ \nt{charge des liens}\\ \nt{$\ell = A^{\top}(d\odot x)+b$}};
+  \node[box,minimum width=5cm,right=of res] (mlu) {\alert{MLU}\\ \nt{récompense}\\ \nt{$r=-\mathrm{MLU}$}};
+  \node[dbox,minimum width=9cm,minimum height=2.4cm,below=1.6cm of res] (ag) {Agent Acteur-Critique};
+  \draw[ar] (traf) -- (res); \draw[ar] (res) -- (mlu);
+  \draw[ar] (mlu.south) |- (ag.east);
+  \draw[ar] (ag.north) -- node[right,font=\szA,text=grey] {parts $x$} (res.south);
+\end{tikzpicture}
+\par\vspace{0.4cm}
+\nt{état observé : demande et utilisation à $t-1$, heure · 1 jour = 96 pas · demande courante inconnue}
+\end{frame}
+
+\begin{frame}{Deux réseaux à capacités hétérogènes}
+\begin{columns}[T]
+\column{0.47\linewidth}\Card[height=4.4cm]{{\szD\bfseries toy6}\\ 6 nœuds · 9 liens\\ \nt{anneau rapide + cordes faibles}}
+\column{0.47\linewidth}\Card[height=4.4cm]{{\szD\bfseries abilene10}\\ 10 nœuds · 16 liens\\ \nt{cœur 40 · raccourcis à 10}}
+\end{columns}
+\vspace{0.3cm}
+\begin{columns}[T]
+\column{0.32\linewidth}\bignum{K = 3}{chemins par paire}
+\column{0.32\linewidth}\bignum{4}{niveaux de charge}
+\column{0.32\linewidth}\bignum{30}{jours de test par case}
+\end{columns}
+\msg{Le plus court chemin traverse les liens faibles}
+\end{frame}
+
+\begin{frame}{Deux formes d'action}
+\begin{columns}[T]
+\column{0.47\linewidth}\centering
+  \Dark{A · parts par chemin}\vspace{-0.2cm}
+  \Card{$a\in[-1,1]^{P\times K}$}\vspace{-0.3cm}\arrd\vspace{-0.3cm}
+  \Card{softmax masqué, $\tau = 3$}\vspace{-0.3cm}\arrd\vspace{-0.3cm}
+  \Card{parts $x_{pk}$}\vspace{-0.2cm}
+  \nt{36 / 72 dim. · expressive}
+\column{0.47\linewidth}\centering
+  \Dark{B · poids des liens}\vspace{-0.2cm}
+  \Card{$a\in[-1,1]^{|E|}$}\vspace{-0.3cm}\arrd\vspace{-0.3cm}
+  \Card{poids $w_e = e^{2a_e}$, softmin}\vspace{-0.3cm}\arrd\vspace{-0.3cm}
+  \Card{parts $x_{pk}$}\vspace{-0.2cm}
+  \nt{18 / 32 dim. · déployable OSPF}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Acteur-Critique gaussien}
+\centering
+\begin{tikzpicture}[node distance=0.9cm,
+  box/.style={draw=matcha,line width=1.2pt,fill=lightmatcha,rounded corners=8pt,minimum height=2.2cm,align=center},
+  ar/.style={-{Stealth[length=10pt]},matcha,line width=2pt}]
+  \node[box,fill=matcha,text=white,font=\bfseries,minimum width=2.2cm] (s) {état\\ $s$};
+  \node[box,minimum width=4.2cm,right=of s,yshift=1.5cm] (act) {\alert{Acteur}\\ \nt{MLP 2×64}};
+  \node[box,minimum width=5cm,right=of act] (n) {$u\sim\mathcal{N}(\mu,\sigma^2)$};
+  \node[box,minimum width=4.2cm,right=of n] (a) {$a=\tanh u$};
+  \node[box,minimum width=4.2cm,right=of s,yshift=-1.5cm] (cri) {\alert{Critique}\\ \nt{MLP 2×64}};
+  \node[box,minimum width=5cm,right=of cri] (v) {$V(s)$};
+  \node[box,minimum width=4.2cm,right=of v] (g) {avantage\\ GAE $\hat A$};
+  \draw[ar] (s) -- (act.west); \draw[ar] (act) -- (n); \draw[ar] (n) -- (a);
+  \draw[ar] (s) -- (cri.west); \draw[ar] (cri) -- (v); \draw[ar] (v) -- (g);
+\end{tikzpicture}
+\par\vspace{0.3cm}
+\msg{$\hat A$ pondère $\log\pi(a\,|\,s)$ : on renforce les bonnes actions}
+\nt{Codé par le groupe (PyTorch) · comparé à SAC et TD3}
+\end{frame}
+
+\begin{frame}{Protocole expérimental}
+\begin{columns}[T]
+\column{0.235\linewidth}\step{1}{Entraîner}{150\,000 pas\\ 5 seeds}
+\column{0.235\linewidth}\step{2}{Choisir}{meilleur\\ en validation}
+\column{0.235\linewidth}\step{3}{Tester}{30 jours\\ × 4 charges}
+\column{0.235\linewidth}\step{4}{Comparer}{Wilcoxon\\ + Holm}
+\end{columns}
+\vspace{0.6cm}
+\centering
+{\szC\alert{Références} : ECMP · LP statique · LP$(t-1)$ · LP oracle}\par\vspace{0.2cm}
+\nt{LP oracle = borne inférieure (connaît la demande courante)}
+\end{frame}
+
+% ================================================================ résultats
+\section{Résultats}
+\chapterslide{3}
+
+\begin{frame}{Vue d'ensemble selon la charge}
+\begin{columns}[c]
+\column{0.6\linewidth}\includegraphics[width=\linewidth]{central_mlu_vs_load.pdf}
+\column{0.37\linewidth}\centering
+  \Card{Agents entre \alert{ECMP} et \alert{LP}}
+  \Card{Écart à l'oracle \alert{stable} selon la charge}
+  \nt{toy6 à gauche · abilene10 à droite}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Abilene, charge 0,9}
+\begin{tabular}{@{}l@{\hspace{0.4cm}}l@{\hspace{0.4cm}}r@{}}
+\hb{ECMP-K}{0.939}{0,939}{0}
+\hb{AC (150 k pas)}{0.537}{0,537}{1}
+\hb{SAC}{0.512}{0,512}{0}
+\hb{LP statique}{0.489}{0,489}{0}
+\hb{AC long (2 M pas)}{0.478}{0,478}{1}
+\hb{LP$(t-1)$}{0.465}{0,465}{0}
+\hb{LP oracle}{0.438}{0,438}{0}
+\end{tabular}
+\par\vspace{0.3cm}\centering
+\nt{MLU moyenne, test avec pics · plus bas = mieux}
+\msg{L'AC bat l'ECMP, pas les LP}
+\end{frame}
+
+\begin{frame}{Verdict des hypothèses}
+\begin{columns}[T]
+\column{0.47\linewidth}\Card[height=7.4cm]{{\szD\bfseries H1 · soutenue}\\[0.3em]
+  {\szF\bfseries\color{matcha}$-$42 \%}\\ MLU vs ECMP\\ \nt{6 cases sur 6 · 5 seeds sur 5\\ $p_{\text{Holm}} = 5{,}6\cdot10^{-9}$}}
+\column{0.47\linewidth}\Grey[height=7.4cm]{{\szD\bfseries H2 · rejetée}\\[0.3em]
+  {\szF\bfseries\color{grey}+10 à +25 \%}\\ au-dessus du LP statique\\ \nt{aucune seed ne le bat}}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Une politique presque fixe}
+\begin{columns}[c]
+\column{0.6\linewidth}\includegraphics[width=\linewidth]{splits_spike.pdf}
+\column{0.37\linewidth}
+  \bignum{10 \%}{pics résorbés par l'AC}\vspace{-0.3cm}
+  \bignum[grey]{100 \%}{par LP$(t-1)$}\vspace{-0.3cm}
+  \bignum{6×}{moins de changements de routage}
+\end{columns}
+\msg{L'AC garde 96 \% sur un chemin, pics compris}
+\end{frame}
+
+\begin{frame}{Forme A ou forme B ?}
+\centering
+\includegraphics[width=0.7\linewidth]{action_forms.pdf}\par\vspace{0.3cm}
+\begin{columns}[T]
+\column{0.47\linewidth}\Card{\alert{A} gagne sur abilene10}
+\column{0.47\linewidth}\Card{\alert{B} en OSPF : $-$1 à $-$4 \%}
+\end{columns}
+\end{frame}
+
+\begin{frame}{Coût : l'AC est rapide}
+\begin{columns}[T]
+\column{0.47\linewidth}\Card[height=6.4cm]{Entraînement\\[0.3em] {\szF\bfseries\color{matcha}23 s}\\ \nt{SAC : 1\,764 s (×77)}}
+\column{0.47\linewidth}\Card[height=6.4cm]{Décision\\[0.3em] {\szF\bfseries\color{matcha}0,04 ms}\\ \nt{LP : 3,33 ms (×90)}}
+\end{columns}
+\msg{Mais 3 ms restent négligeables devant 15 min}
+\end{frame}
+
+\begin{frame}{Robustesse hors distribution}
+\begin{tabular}{@{}l@{\hspace{0.4cm}}l@{\hspace{0.4cm}}r@{}}
+\hb{ECMP-K}{0.972}{1,215}{0}
+\hb{AC long}{0.696}{0,870}{1}
+\hb{AC}{0.628}{0,785}{1}
+\hb{LP statique}{0.544}{0,680}{0}
+\hb{SAC}{0.538}{0,672}{0}
+\hb{LP$(t-1)$}{0.400}{0,500}{0}
+\hb{LP oracle}{0.372}{0,465}{0}
+\end{tabular}
+\par\vspace{0.3cm}\centering
+\nt{abilene10 · autre matrice · pics ×5 à ×6 · sans réentraînement}
+\msg{Écart de l'AC à l'oracle : +22 \% $\rightarrow$ +69 \%}
+\end{frame}
+
+% ================================================================ discussion
+\section{Discussion}
+\chapterslide{4}
+
+\begin{frame}{Pourquoi l'agent ignore l'état}
+\begin{columns}[T]
+\column{0.31\linewidth}\Card[height=6.6cm]{{\fs{40}\color{matcha}1}\\ \alert{Signal bruité}\\ \nt{la demande domine l'avantage ; $\gamma = 0$ aide ($-$2 \%)}}
+\column{0.31\linewidth}\Card[height=6.6cm]{{\fs{40}\color{matcha}2}\\ \alert{Exploration globale}\\ \nt{un même $\sigma$ pour 36 à 72 dimensions}}
+\column{0.31\linewidth}\Card[height=6.6cm]{{\fs{40}\color{matcha}3}\\ \alert{Softmax saturé}\\ \nt{$\tau = 1$ : gain de 1,5 à 5,5 \% seulement}}
+\end{columns}
+\msg{Problème presque myope : un LP réactif suffit}
+\end{frame}
+
+% ================================================================ conclusion
+\section{Conclusion}
+\chapterslide{5}
+
+\begin{frame}{Conclusion et perspectives}
+\begin{columns}[T]
+\column{0.47\linewidth}
+  \Dark{Ce que nous retenons}
+  \Card{\alert{$-$42 \%} de MLU vs ECMP}
+  \Card{Fixe, pas adaptative}
+  \Card{Rapide, battu par les LP}
+\column{0.47\linewidth}
+  \Dark{Perspectives}
+  \Grey{Exploration selon l'état}
+  \Grey{Modèles sur graphes}
+  \Grey{Grands réseaux, LP lent}
+\end{columns}
+\end{frame}
+
+{\setbeamercolor{background canvas}{bg=matcha}\setbeamertemplate{footline}{}
+\begin{frame}[plain]
+\centering
+{\fs{40}\bfseries\color{white}Merci de votre attention}\par\vspace{0.6cm}
+{\szD\color{white}Questions ?}
+\end{frame}}
+
+\end{document}
