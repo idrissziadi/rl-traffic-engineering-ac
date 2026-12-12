@@ -91,6 +91,20 @@
 #let fig(name, ..args) = image("../results/figures/" + name + ".pdf", ..args)
 #let msg(body) = align(center, rect(fill: light-green, stroke: none, radius: 6pt, inset: (x: 16pt, y: 10pt), text(size: 22pt, body)))
 
+// schémas : boîtes et flèches placées sur un canevas (coordonnées en cm)
+#let bx(x, y, w, h, body, kind: "light") = place(dx: x * 1cm, dy: y * 1cm, rect(width: w * 1cm, height: h * 1cm, radius: 8pt,
+  fill: if kind == "dark" { green } else if kind == "grey" { light-grey } else { light-green },
+  stroke: 1.2pt + (if kind == "grey" { grey } else { green }),
+  align(center + horizon, if kind == "dark" { text(fill: white, weight: "bold", body) } else { body })))
+#let seg(x1, y1, x2, y2, dash: none) = place(line(start: (x1 * 1cm, y1 * 1cm), end: (x2 * 1cm, y2 * 1cm),
+  stroke: (paint: green, thickness: 2.5pt, dash: dash, cap: "round")))
+#let head(x, y, dir) = {
+  let (a, b) = if dir == "r" { ((-0.45, -0.25), (-0.45, 0.25)) } else if dir == "l" { ((0.45, -0.25), (0.45, 0.25)) }
+    else if dir == "d" { ((-0.25, -0.45), (0.25, -0.45)) } else { ((-0.25, 0.45), (0.25, 0.45)) }
+  place(polygon(fill: green, stroke: none, (x * 1cm, y * 1cm), ((x + a.at(0)) * 1cm, (y + a.at(1)) * 1cm), ((x + b.at(0)) * 1cm, (y + b.at(1)) * 1cm)))
+}
+#let lbl(x, y, body) = place(dx: x * 1cm, dy: y * 1cm, box(inset: 4pt, body))
+
 // chiffre clé
 #let bignum(n, label, color: green) = align(center, stack(spacing: 0.35em,
   text(size: 44pt, weight: "bold", fill: color, n),
@@ -208,23 +222,17 @@
 
 == Boucle de décision
 
-#v(0.3em)
-#grid(columns: (1fr, auto, 1.2fr, auto, 1fr), column-gutter: 0.5em, align: horizon,
-  dark(height: 3.4cm)[Trafic \ #text(size: 18pt, weight: "regular")[diurne + pics]],
-  arr,
-  card(height: 3.4cm)[*Réseau* \ #note[charge des liens \ $ell = A^T (d dot.o x) + b$]],
-  arr,
-  card(height: 3.4cm)[*MLU* \ #note[récompense \ $r = -"MLU"$]])
-#v(0.2em)
-#grid(columns: (1fr, auto, 1.2fr, auto, 1fr), column-gutter: 0.5em, align: horizon,
-  [], [], align(center, text(fill: green, size: 30pt, sym.arrow.t)), [], align(center, arrd))
-#grid(columns: (1fr, 2fr, 1fr), column-gutter: 0.5em, align: horizon,
-  [],
-  dark(height: 2.6cm)[Agent Acteur-Critique],
-  [])
-#align(center, note[état observé : demande et utilisation à $t-1$, heure])
-#v(0.4em)
-#align(center, note[1 jour = 96 pas · demande courante inconnue])
+#align(center, box(width: 22cm, height: 9.4cm, {
+  bx(14, 0, 7, 1.9, kind: "grey")[*Trafic* $d(t)$ \ #note[diurne + pics]]
+  bx(0.5, 3, 7, 3, kind: "dark")[Agent \ Acteur-Critique]
+  bx(14, 3, 7, 3)[*Réseau* \ #note[$ell = A^T (d dot.o x) + b$]]
+  seg(17.5, 1.9, 17.5, 2.95); head(17.5, 3, "d")
+  seg(7.5, 4.5, 13.95, 4.5); head(14, 4.5, "r")
+  lbl(9.2, 3.35, text(size: 22pt, weight: "bold", fill: green)[parts $x$])
+  seg(17.5, 6, 17.5, 7.2); seg(17.5, 7.2, 4, 7.2); seg(4, 7.2, 4, 6.05); head(4, 6, "u")
+  lbl(4.6, 7.5, text(size: 20pt)[état $d, u$ à $t-1$, heure #h(0.3em) · #h(0.3em) récompense $r = -"MLU"$])
+}))
+#align(center, note[1 pas = 15 min · 96 pas par jour · demande courante inconnue])
 
 == Deux réseaux à capacités hétérogènes
 
@@ -263,21 +271,25 @@
 
 == Acteur-Critique gaussien
 
-#v(0.4em)
-#grid(columns: (auto, auto, 1fr, auto, 1.25fr, auto, 1.05fr), column-gutter: 0.3em, align: horizon,
-  dark(width: 2.2cm, height: 2.4cm)[état $s$], arr,
-  card(height: 2.4cm)[*Acteur* \ #note[MLP 2×64]], arr,
-  card(height: 2.4cm)[$u tilde cal(N)(mu, sigma^2)$], arr,
-  card(height: 2.4cm)[$a = tanh u$])
-#v(0.6em)
-#grid(columns: (auto, auto, 1fr, auto, 1.25fr, auto, 1.05fr), column-gutter: 0.3em, align: horizon,
-  box(width: 2.2cm), arr,
-  card(height: 2.4cm)[*Critique* \ #note[MLP 2×64]], arr,
-  card(height: 2.4cm)[$V(s)$], arr,
-  card(height: 2.4cm)[avantage \ GAE $hat(A)$])
-#v(0.8em)
-#msg[$hat(A)$ pondère $log pi(a|s)$ : on renforce les bonnes actions]
-#v(0.2em)
+#align(center, box(width: 22.4cm, height: 9cm, {
+  bx(0, 3.15, 2.6, 2.7, kind: "dark")[état \ $s$]
+  // branche acteur
+  bx(4, 0.3, 4.6, 2.2)[*Acteur* \ #note[MLP 2×64]]
+  bx(10.2, 0.3, 5.4, 2.2)[$u tilde cal(N)(mu, sigma^2)$]
+  bx(17.2, 0.3, 5.2, 2.2)[action \ $a = tanh u$]
+  // branche critique
+  bx(4, 6.5, 4.6, 2.2)[*Critique* \ #note[MLP 2×64]]
+  bx(10.2, 6.5, 5.4, 2.2)[valeur $V(s)$]
+  bx(17.2, 6.5, 5.2, 2.2)[avantage \ GAE $hat(A)$]
+  // état vers les deux réseaux
+  seg(2.6, 4.5, 3.2, 4.5); seg(3.2, 1.4, 3.2, 7.6)
+  seg(3.2, 1.4, 3.95, 1.4); head(4, 1.4, "r"); seg(3.2, 7.6, 3.95, 7.6); head(4, 7.6, "r")
+  seg(8.6, 1.4, 10.15, 1.4); head(10.2, 1.4, "r"); seg(15.6, 1.4, 17.15, 1.4); head(17.2, 1.4, "r")
+  seg(8.6, 7.6, 10.15, 7.6); head(10.2, 7.6, "r"); seg(15.6, 7.6, 17.15, 7.6); head(17.2, 7.6, "r")
+  // signal d'apprentissage
+  seg(19.8, 6.5, 19.8, 4.5, dash: "dashed"); seg(19.8, 4.5, 6.3, 4.5, dash: "dashed"); seg(6.3, 4.5, 6.3, 2.55, dash: "dashed"); head(6.3, 2.5, "u")
+  lbl(7.2, 3.3, text(size: 20pt)[mise à jour : $hat(A)$ pondère $log pi(a|s)$])
+}))
 #align(center, note[Codé par le groupe (PyTorch) · comparé à SAC et TD3])
 
 == Protocole expérimental
