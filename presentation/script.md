@@ -93,25 +93,24 @@ demande courante : c'est une borne inférieure.
 
 Passons aux résultats.
 
-## 13. Vue d'ensemble selon la charge (45 s)
+## 13. Vue d'ensemble selon la charge (30 s)
 
-Ce graphique donne la MLU selon la charge, pour les deux réseaux. Les agents se placent toujours
-entre l'ECMP, en haut, et les LP, en bas. En bas du graphique, on voit que l'écart à l'oracle reste
-presque constant quand la charge augmente : environ +22 % sur abilene10 et +45 % sur toy6 pour l'AC.
+En horizontal, la quantité de trafic ; en vertical, la MLU : plus c'est bas, mieux c'est. Notre
+agent, en orange foncé, est nettement sous l'ECMP, en noir, mais au-dessus de l'oracle, en vert, qui
+est la limite idéale. En bas, l'écart à l'oracle reste presque stable quand le trafic augmente :
+environ 22 % sur abilene10 et 45 % sur toy6.
 
-## 14. Abilene, charge 0,9 (45 s)
+## 14. Abilene, charge 0,9 (30 s)
 
-Zoom sur abilene10, à la charge 0,9. L'ECMP est à 0,939. L'AC descend à 0,537, mais le LP statique
-fait 0,489, le LP(t − 1) 0,465 et l'oracle 0,438. SAC fait un peu mieux que l'AC. Un AC entraîné
-plus longtemps, 2 millions de pas, atteint 0,478 : le niveau du LP statique. Message : l'AC bat
-l'ECMP, pas les LP.
+Voici un zoom sur abilene10, presque saturé. Avec l'ECMP, le lien le plus chargé est rempli à 94 %.
+Notre agent descend à 54 %, mais les LP font mieux, entre 44 et 49 %. Entraîné plus longtemps,
+l'agent rejoint le LP statique. Il bat donc la règle simple, mais pas le calcul d'optimisation.
 
-## 15. Verdict des hypothèses (45 s)
+## 15. Verdict des hypothèses (30 s)
 
-H1 est soutenue : l'AC réduit la MLU d'environ 42 % par rapport à l'ECMP, dans les six cases et
-pour chacune des 5 seeds, avec une p-valeur de 5,6 × 10⁻⁹ après correction. H2 est rejetée : l'AC
-reste 10 à 25 % au-dessus du LP statique, et aucune seed ne le bat. Le gain vient donc d'une bonne
-répartition moyenne, pas d'une adaptation à l'état du réseau.
+La première hypothèse est soutenue : l'agent réduit la MLU d'environ 42 % par rapport à l'ECMP, dans
+les six cas testés. La deuxième ne l'est pas : il reste 10 à 25 % au-dessus du LP statique. L'agent a
+donc appris une bonne répartition, mais il ne s'adapte pas assez au trafic.
 
 ## 16. Une politique presque fixe (50 s)
 
@@ -146,8 +145,8 @@ Essayons de comprendre cet échec.
 
 Trois causes sont cohérentes avec nos mesures. Un : le signal d'apprentissage est bruité. La MLU
 dépend surtout de la demande, peu de l'action ; d'ailleurs, ignorer le futur avec γ = 0 améliore
-légèrement le résultat. Deux : l'exploration est globale, avec un même écart-type pour 36 à 72
-dimensions ; l'agent apprend d'abord la direction moyenne. Trois : le softmax sature. En le
+légèrement le résultat. Deux : l'exploration est globale : le hasard
+ajouté aux actions ne dépend pas de l'état du réseau, calme ou en pic. Trois : le softmax sature. En le
 corrigeant, on ne gagne que 1,5 à 5,5 %. Au fond, le problème est presque myope : un LP réactif
 suffit.
 

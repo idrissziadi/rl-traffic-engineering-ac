@@ -864,8 +864,8 @@ nous ayons pu les isoler toutes. D'abord, le signal d'avantage est dominé par l
 MLU varie surtout avec l'heure et la charge, peu avec l'action, si bien qu'une fonction de valeur
 imparfaite laisse beaucoup de variance dans $\hat A_t$. L'ablation $\gamma = 0$ va dans ce sens : le
 problème est essentiellement myope, et $\gamma > 0$ ajoute surtout du bruit. Ensuite, l'exploration
-est indépendante de l'état, avec un même $\sigma$ pour 36 à 72 dimensions : le gradient de politique
-apprend d'abord la direction moyenne, qui suffit à battre l'ECMP. Enfin, une observation plus riche
+est indépendante de l'état : chacune des 36 à 72 dimensions a son propre $\sigma$, mais il reste le
+même dans toutes les situations, calmes ou en pic. Le gradient de politique apprend d'abord la direction moyenne, qui suffit à battre l'ECMP. Enfin, une observation plus riche
 ne change presque rien : retirer l'utilisation à $t-1$ ou donner la demande courante ne déplace le
 résultat qu'à la marge, alors qu'un agent qui exploiterait vraiment l'état devrait beaucoup profiter
 de $d(t)$, dont l'oracle tire l'optimum.
